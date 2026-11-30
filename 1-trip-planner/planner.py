@@ -32,7 +32,7 @@ from common.brief import (  # noqa: E402
     validate_brief,
 )
 
-# ---------- small input helpers ----------
+# ==== small input helpers ====
 
 
 def _show_default(default) -> str:
@@ -143,7 +143,7 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "trip"
 
 
-# ---------- the questionnaire ----------
+# ==== the questionnaire ====
 
 
 def run_questions(b: dict) -> dict:
@@ -165,20 +165,10 @@ def run_questions(b: dict) -> dict:
     section("Vibe")
     print("Ideas: " + ", ".join(VIBES) + " (or write your own)")
     b["vibe"] = [v.lower() for v in ask_list("What kind of trip is this", b["vibe"])]
-
-    section("Destination")
-    current = [c["name"] for c in b["destination"]["candidates"]]
-    names = ask_list("Destination ideas, cities or countries (or leave empty for help)", current)
-    candidates = []
-    old = {c["name"]: c for c in b["destination"]["candidates"]}
-    for name in names:
-        prev = old.get(name, {}).get("airports")
-        airports = ask_airports(f"  Airport codes for {name}", prev)
-        candidates.append({"name": name, "airports": airports})
-    b["destination"]["candidates"] = candidates
-    b["destination"]["help_choosing"] = ask_yes_no(
-        "Do you want help choosing or more ideas based on your vibe", b["destination"]["help_choosing"] or not candidates
-    )
+    b["wishes"] = ask(
+        "In your own words, what are you in the mood for? (for example: hot, beach, great seafood)",
+        b.get("wishes"),
+    ) or ""
 
     section("Dates")
     d = b["dates"]
@@ -200,6 +190,21 @@ def run_questions(b: dict) -> dict:
     n = b["trip_length_nights"]
     n["min"] = ask_int("Shortest trip, in nights", n["min"], minimum=1)
     n["max"] = ask_int("Longest trip, in nights", max(n["max"], n["min"]), minimum=n["min"])
+
+    section("Destination")
+    current = [c["name"] for c in b["destination"]["candidates"]]
+    names = ask_list("Destination ideas, cities or countries (or leave empty for help)", current)
+    candidates = []
+    old = {c["name"]: c for c in b["destination"]["candidates"]}
+    for name in names:
+        prev = old.get(name, {}).get("airports")
+        airports = ask_airports(f"  Airport codes for {name}", prev)
+        candidates.append({"name": name, "airports": airports})
+    b["destination"]["candidates"] = candidates
+    b["destination"]["help_choosing"] = ask_yes_no(
+        "Do you want ideas that match your wishes", b["destination"]["help_choosing"] or not candidates
+    )
+
 
     section("Flights")
     f = b["flights"]
@@ -348,6 +353,14 @@ def main(argv: list[str] | None = None) -> int:
 
     save_brief(brief)
     print(f"Saved to {BRIEF_PATH.relative_to(BRIEF_PATH.parent.parent)}")
+
+    if brief["destination"]["help_choosing"] and ask_yes_no(
+        "\nLook for destination ideas now? This uses 1 or 2 of this month's searches", True
+    ):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import discover  # noqa: E402
+
+        return discover.main(["pick"])
     return 0
 
 

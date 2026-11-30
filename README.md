@@ -34,6 +34,36 @@ Prefer not to use the terminal? Ask Claude in the project chat to go through the
 
 `shared/trip-brief.example.json` shows what a finished brief looks like.
 
+### Not sure where to go?
+
+Leave the destination empty and describe what you're in the mood for ("hot, beach vibes"). The planner then offers to find ideas:
+
+```
+python 1-trip-planner/discover.py          # suggest places and pick the ones to track
+python 1-trip-planner/discover.py list     # only list ideas
+```
+
+It uses Google Travel Explore (1 or 2 searches) for places and rough prices, and last year's weather for your month to check that "hot" really is hot. Limits: Google only filters by beaches, outdoors, museums, history and skiing, and only looks 6 months ahead. For subtler wishes, ask Claude in the project chat.
+
+## Step 2: daily flight search
+
+```
+python 2-flight-search/search.py plan      # show what would be searched, spends nothing
+python 2-flight-search/search.py daily     # check the best 3 date options
+python 2-flight-search/search.py weekly    # wide scan: date grid, one ways, open jaw
+```
+
+GitHub runs this automatically every morning (and the weekly scan on Mondays), then saves the results back into the repo:
+
+* `shared/price-log/<trip>.jsonl`: every check, including Google's low/typical/high signal, its typical price range and price history
+* `shared/flight-watchlist.json`: the 3 cheapest date options from the last weekly scan, which the daily check follows
+* `shared/flight-comparison.json`: round trip vs two one ways vs open jaw
+* `shared/quota.json`: searches used this month
+
+You can also start a run by hand: on GitHub open **Actions**, then **Flight search**, then **Run workflow**, and pick a mode.
+
+Flights that break your deal breakers (airlines to avoid, red eyes, too many stops, long layovers) are left out. Bag fees and fare rules are only noted when Google shows them.
+
 ## Search budget
 
 SerpApi's free plan gives 250 searches a month. The plan:
@@ -48,4 +78,8 @@ SerpApi's free plan gives 250 searches a month. The plan:
 
 ## Keys and secrets
 
-Keys are never committed. Locally they go in a `.env` file (copy `.env.example`), which git ignores. On GitHub they go in the repository's Actions secrets. Setup steps come with the flight search module.
+Keys are never committed. Locally they go in a `.env` file (copy `.env.example`), which git ignores. On GitHub they go in the repository's Actions secrets. To add a key on GitHub: open the repo, then **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Names used: `SERPAPI_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+
+## Checks
+
+`python -m unittest discover tests` runs quick checks with saved sample data. No key needed.

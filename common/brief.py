@@ -47,6 +47,7 @@ def empty_brief() -> dict:
             "help_choosing": False,
         },
         "vibe": [],
+        "wishes": "",  # free text, e.g. "hot, beach vibes, good seafood"
         "dates": {
             "flexibility": "plus_minus",
             "depart": None,       # YYYY-MM-DD, used for exact and plus_minus

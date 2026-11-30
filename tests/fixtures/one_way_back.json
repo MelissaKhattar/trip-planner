@@ -1,0 +1,165 @@
+{
+ "search_metadata": {
+  "id": "fake1",
+  "status": "Success"
+ },
+ "best_flights": [
+  {
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "AMS",
+      "id": "AMS",
+      "time": "2027-05-10 09:00"
+     },
+     "arrival_airport": {
+      "name": "LIS",
+      "id": "LIS",
+      "time": "2027-05-10 11:45"
+     },
+     "duration": 180,
+     "airline": "KLM",
+     "flight_number": "KL 1691",
+     "travel_class": "Economy",
+     "extensions": [],
+     "overnight": false
+    }
+   ],
+   "layovers": [],
+   "total_duration": 165,
+   "price": 260,
+   "type": "One way",
+   "extensions": [
+    "Checked baggage for a fee"
+   ],
+   "departure_token": "tokA"
+  },
+  {
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "EIN",
+      "id": "EIN",
+      "time": "2027-05-10 06:10"
+     },
+     "arrival_airport": {
+      "name": "LIS",
+      "id": "LIS",
+      "time": "2027-05-10 08:40"
+     },
+     "duration": 180,
+     "airline": "Ryanair",
+     "flight_number": "FR 123",
+     "travel_class": "Economy",
+     "extensions": [],
+     "overnight": false
+    }
+   ],
+   "layovers": [],
+   "total_duration": 150,
+   "price": 198,
+   "type": "One way",
+   "departure_token": "tokB"
+  }
+ ],
+ "other_flights": [
+  {
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "AMS",
+      "id": "AMS",
+      "time": "2027-05-10 23:30"
+     },
+     "arrival_airport": {
+      "name": "MAD",
+      "id": "MAD",
+      "time": "2027-05-11 02:00"
+     },
+     "duration": 180,
+     "airline": "Iberia",
+     "flight_number": "IB 1",
+     "travel_class": "Economy",
+     "extensions": [],
+     "overnight": true
+    },
+    {
+     "departure_airport": {
+      "name": "MAD",
+      "id": "MAD",
+      "time": "2027-05-11 07:00"
+     },
+     "arrival_airport": {
+      "name": "LIS",
+      "id": "LIS",
+      "time": "2027-05-11 07:20"
+     },
+     "duration": 180,
+     "airline": "Iberia",
+     "flight_number": "IB 2",
+     "travel_class": "Economy",
+     "extensions": [],
+     "overnight": false
+    }
+   ],
+   "layovers": [
+    {
+     "duration": 300,
+     "id": "MAD",
+     "name": "Madrid",
+     "overnight": true
+    }
+   ],
+   "total_duration": 600,
+   "price": 300,
+   "type": "One way"
+  },
+  {
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "BRU",
+      "id": "BRU",
+      "time": "2027-05-10 12:00"
+     },
+     "arrival_airport": {
+      "name": "OPO",
+      "id": "OPO",
+      "time": "2027-05-10 13:50"
+     },
+     "duration": 180,
+     "airline": "TAP",
+     "flight_number": "TP 1",
+     "travel_class": "Economy",
+     "extensions": [],
+     "overnight": false
+    }
+   ],
+   "layovers": [],
+   "total_duration": 170,
+   "price": 240,
+   "type": "One way",
+   "extensions": [
+    "1 free checked bag"
+   ]
+  }
+ ],
+ "price_insights": {
+  "lowest_price": 198,
+  "price_level": "typical",
+  "typical_price_range": [
+   380,
+   620
+  ],
+  "price_history": [
+   [
+    1764460800,
+    560
+   ],
+   [
+    1764547200,
+    540
+   ]
+  ]
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "search_metadata": {
+  "id": "fakeX"
+ },
+ "destinations": [
+  {
+   "name": "Faro",
+   "country": "Portugal",
+   "destination_airport": {
+    "code": "FAO"
+   },
+   "gps_coordinates": {
+    "latitude": 37.0,
+    "longitude": -7.9
+   },
+   "flight_price": 180,
+   "hotel_price": 90,
+   "start_date": "2027-05-10",
+   "end_date": "2027-05-17",
+   "number_of_stops": 0,
+   "flight_duration": 185,
+   "airline": "KLM"
+  },
+  {
+   "name": "Oslo",
+   "country": "Norway",
+   "destination_airport": {
+    "code": "OSL"
+   },
+   "gps_coordinates": {
+    "latitude": 59.9,
+    "longitude": 10.7
+   },
+   "flight_price": 120,
+   "hotel_price": 150
+  },
+  {
+   "name": "Heraklion",
+   "country": "Greece",
+   "destination_airport": {
+    "code": "HER"
+   },
+   "gps_coordinates": {
+    "latitude": 35.3,
+    "longitude": 25.1
+   },
+   "flight_price": 260,
+   "hotel_price": 80
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+name: Flight search
+
+on:
+  schedule:
+    # Every day at 05:30 UTC (06:30 in Amsterdam in winter, 07:30 in summer).
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "daily, weekly, plan (spends nothing) or discover (destination ideas)"
+        required: true
+        default: "daily"
+        type: choice
+        options: [daily, weekly, plan, discover]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trip-planner-shared-files
+  cancel-in-progress: false
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Weekly wide scan (Mondays)
+        if: github.event_name == 'schedule'
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: |
+          if [ "$(date -u +%u)" = "1" ]; then
+            python 2-flight-search/search.py weekly
+          else
+            echo "Not Monday, skipping the weekly scan."
+          fi
+
+      - name: Daily check
+        if: github.event_name == 'schedule'
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: python 2-flight-search/search.py daily
+
+      - name: Manual run
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: |
+          if [ "${{ inputs.mode }}" = "discover" ]; then
+            python 1-trip-planner/discover.py list
+          else
+            python 2-flight-search/search.py "${{ inputs.mode }}"
+          fi
+
+      - name: Save results to the repo
+        if: always()
+        run: |
+          git config user.name "trip-planner-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shared/
+          if git diff --cached --quiet; then
+            echo "No new results to save."
+          else
+            git commit -m "Flight prices $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+          fi
