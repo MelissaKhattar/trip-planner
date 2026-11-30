@@ -1,0 +1,59 @@
+name: Trip form saved
+
+# Runs when the trip form page saves a new file in shared/inbox/.
+# Updates the trip brief, finds destination ideas if asked, and runs a
+# first flight check so you don't have to wait until tomorrow morning.
+
+on:
+  push:
+    paths:
+      - "shared/inbox/*.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trip-planner-shared-files
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Update the trip brief
+        id: brief
+        run: python 1-trip-planner/apply_inbox.py
+
+      - name: Find destination ideas
+        if: steps.brief.outputs.help_choosing == 'yes'
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: python 1-trip-planner/discover.py list
+
+      - name: First flight check
+        if: steps.brief.outputs.has_destinations == 'yes'
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: python 2-flight-search/search.py daily
+
+      - name: Save results to the repo
+        if: always()
+        run: |
+          git config user.name "trip-planner-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shared/
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "Trip brief updated from the form"
+            git pull --rebase
+            git push
+          fi

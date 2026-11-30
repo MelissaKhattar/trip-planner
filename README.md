@@ -20,6 +20,10 @@ common/           Small helpers every module uses to read the brief
 
 ## Step 1: make a trip brief
 
+**Easiest: the trip form.** Open https://melissakhattar.github.io/trip-planner/ on your phone or laptop, fill it in, and press **Save to GitHub**. A GitHub page opens with your answers; click **Commit changes**. GitHub then updates the brief, finds destination ideas if you asked, and runs a first flight check.
+
+**Or in a terminal:**
+
 You need Python 3.10 or newer. No extra packages are needed for this step.
 
 ```

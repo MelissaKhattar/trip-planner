@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trip Planner</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1d2a33; --muted: #5d6b75; --line: #e1ddd3;
+    --accent: #0f766e; --accent-ink: #ffffff; --soft: #e6f2f0; --warn: #b45309; --err: #b91c1c;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12181c; --card: #1a2227; --ink: #e8eef1; --muted: #9aa8b1; --line: #2a353c;
+      --accent: #2dd4bf; --accent-ink: #062521; --soft: #173330; --warn: #f59e0b; --err: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 120px; }
+  h1 { font-size: 1.8rem; margin: 8px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+          padding: 18px 18px 8px; margin: 0 0 16px; }
+  .card h2 { font-size: 1.1rem; margin: 0 0 12px; display: flex; gap: 8px; align-items: center; }
+  .card h2 .n { background: var(--soft); color: var(--accent); border-radius: 999px; width: 26px; height: 26px;
+                display: inline-grid; place-items: center; font-size: .85rem; font-weight: 700; }
+  label { display: block; font-weight: 600; font-size: .95rem; margin: 0 0 4px; }
+  .hint { color: var(--muted); font-size: .85rem; font-weight: 400; }
+  .field { margin: 0 0 14px; }
+  input[type=text], input[type=number], input[type=date], input[type=month], select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--ink); font: inherit; }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .row, .row3 { grid-template-columns: 1fr; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { font-weight: 500; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px;
+                 cursor: pointer; margin: 0; user-select: none; }
+  .chips input { display: none; }
+  .chips input:checked + span { color: var(--accent); }
+  .chips label:has(input:checked) { background: var(--soft); border-color: var(--accent); }
+  .toggle { display: flex; align-items: center; gap: 10px; font-weight: 500; margin: 0 0 14px; cursor: pointer; }
+  .toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 10px;
+         overflow: hidden; margin-bottom: 14px; }
+  .seg label { margin: 0; text-align: center; padding: 10px 6px; font-weight: 500; cursor: pointer; font-size: .9rem; }
+  .seg input { display: none; }
+  .seg label:has(input:checked) { background: var(--accent); color: var(--accent-ink); }
+  .dest { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 8px; margin-bottom: 8px; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: transparent; border: 1px dashed var(--line); color: var(--muted); width: 100%; }
+  .btn.x { background: transparent; color: var(--muted); padding: 10px; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); width: 100%; padding: 14px; font-size: 1.05rem; }
+  .btn.secondary { background: var(--soft); color: var(--accent); }
+  .total { background: var(--soft); border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; font-weight: 600; }
+  .status { border-radius: 10px; padding: 10px 12px; margin: 0 0 16px; background: var(--soft); font-size: .92rem; }
+  .errors { color: var(--err); margin: 10px 0; font-size: .95rem; }
+  .errors ul { margin: 4px 0; padding-left: 20px; }
+  .done { display: none; }
+  .done.show { display: block; }
+  .done ol { padding-left: 20px; }
+  .sticky { position: fixed; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, var(--bg) 30%);
+            padding: 24px 16px 16px; }
+  .sticky > div { max-width: 760px; margin: 0 auto; }
+  .hidden { display: none !important; }
+  details summary { cursor: pointer; color: var(--muted); margin: 6px 0 12px; }
+  pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); padding: 10px; border-radius: 10px;
+        font-size: .8rem; max-height: 240px; overflow: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Our next trip</h1>
+  <p class="lead">Fill in what you know and skip the rest. Saving sends it to GitHub, which updates the trip brief and starts the flight checks.</p>
+
+  <div id="status" class="status">Loading your current trip...</div>
+
+  <form id="f" novalidate>
+    <div class="card">
+      <h2><span class="n">1</span>This trip</h2>
+      <label class="toggle"><input type="checkbox" id="new_trip"> Start a brand new trip (the current one gets archived)</label>
+      <div class="field">
+        <label for="trip_name">Short name <span class="hint">for example "Spring sun"</span></label>
+        <input type="text" id="trip_name" placeholder="Next trip">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span>Who and from where</h2>
+      <div class="row3">
+        <div class="field"><label for="adults">Adults</label><input type="number" id="adults" min="1" value="2"></div>
+        <div class="field"><label for="children">Children</label><input type="number" id="children" min="0" value="0"></div>
+        <div class="field"><label for="home_airport">Home airport</label><input type="text" id="home_airport" maxlength="3" placeholder="AMS"></div>
+      </div>
+      <div class="field">
+        <label for="nearby">Other airports you'd travel to <span class="hint">3 letter codes, commas between them, like EIN, BRU</span></label>
+        <input type="text" id="nearby" placeholder="EIN, RTM, BRU">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">3</span>What are you in the mood for?</h2>
+      <div class="field">
+        <label>Vibe</label>
+        <div class="chips" id="vibes"></div>
+      </div>
+      <div class="field">
+        <label for="wishes">In your own words</label>
+        <textarea id="wishes" placeholder="Hot weather, beach vibes, great seafood, not too touristy"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">4</span>When</h2>
+      <div class="seg" id="flex">
+        <label><input type="radio" name="flex" value="exact"> Exact dates</label>
+        <label><input type="radio" name="flex" value="plus_minus" checked> Give or take</label>
+        <label><input type="radio" name="flex" value="month"> Any time in a month</label>
+      </div>
+      <div id="dates_exact" class="row">
+        <div class="field"><label for="depart">Leave</label><input type="date" id="depart"></div>
+        <div class="field"><label for="return">Come back</label><input type="date" id="return"></div>
+      </div>
+      <div id="pm_wrap" class="field">
+        <label for="pm">How many days either side is OK</label>
+        <input type="number" id="pm" min="1" max="7" value="3">
+      </div>
+      <div id="month_wrap" class="field hidden">
+        <label for="month">Which month</label>
+        <input type="month" id="month">
+      </div>
+      <div class="row">
+        <div class="field"><label for="nmin">Shortest trip (nights)</label><input type="number" id="nmin" min="1" value="7"></div>
+        <div class="field"><label for="nmax">Longest trip (nights)</label><input type="number" id="nmax" min="1" value="10"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">5</span>Where</h2>
+      <label class="toggle"><input type="checkbox" id="help_choosing"> Find ideas that match our mood and the weather</label>
+      <p class="hint" style="margin-top:-6px">Uses 1 or 2 of this month's searches. Ideas show up in the repo, and later in Telegram.</p>
+      <label>Places we already have in mind <span class="hint">airport codes help, like LIS or FAO</span></label>
+      <div id="dests"></div>
+      <div class="field"><button type="button" class="btn ghost" id="add_dest">+ Add a place</button></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">6</span>Flights</h2>
+      <div class="row">
+        <div class="field"><label for="cabin">Cabin</label>
+          <select id="cabin">
+            <option value="economy">Economy</option>
+            <option value="premium_economy">Premium economy</option>
+            <option value="business">Business</option>
+            <option value="first">First</option>
+          </select></div>
+        <div class="field"><label for="bags">Checked bags per person</label><input type="number" id="bags" min="0" value="1"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="stops">Most stops each way</label>
+          <select id="stops">
+            <option value="0">Direct only</option>
+            <option value="1" selected>Up to 1 stop</option>
+            <option value="2">Up to 2 stops</option>
+          </select></div>
+        <div class="field"><label for="layover">Longest layover (hours)</label><input type="number" id="layover" min="1" value="4"></div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="redeyes"> Overnight (red eye) flights are OK</label>
+      <label class="toggle"><input type="checkbox" id="openjaw" checked> Consider flying into one city and home from another</label>
+      <div class="field">
+        <label for="avoid">Airlines to avoid</label>
+        <input type="text" id="avoid" placeholder="Ryanair, Wizz Air">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">7</span>Budget and price alerts</h2>
+      <div class="row">
+        <div class="field"><label for="currency">Currency</label>
+          <select id="currency"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select></div>
+        <div class="field"><label for="b_flights">Flights, total for everyone</label><input type="number" id="b_flights" min="0"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="b_stays">Stays, whole trip</label><input type="number" id="b_stays" min="0"></div>
+        <div class="field"><label for="b_spend">Spending money</label><input type="number" id="b_spend" min="0"></div>
+      </div>
+      <div class="total" id="total">Total: not set</div>
+      <div class="field">
+        <label for="target">Alert us when a round trip drops below <span class="hint">per person</span></label>
+        <input type="number" id="target" min="0" placeholder="350">
+      </div>
+      <div class="row">
+        <div class="field"><label for="below">...or is this % below its usual price</label><input type="number" id="below" min="1" value="15"></div>
+        <div class="field"><label for="rising">Warn "buy now" after this many days of rising prices</label><input type="number" id="rising" min="2" value="3"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">8</span>Where to stay</h2>
+      <div class="field"><label for="hoods">Neighborhoods or areas we'd like</label><input type="text" id="hoods" placeholder="Alfama, near the beach"></div>
+      <label class="toggle"><input type="checkbox" id="help_area"> Help us pick an area</label>
+      <div class="field"><label for="near">Places we want to be close to</label><input type="text" id="near" placeholder="Beach, old town, a restaurant"></div>
+      <label class="toggle"><input type="checkbox" id="rentals" checked> Include apartments and Airbnb style rentals</label>
+      <label class="toggle"><input type="checkbox" id="freecancel" checked> Prefer free cancellation</label>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">9</span>Passports, weather and perks</h2>
+      <div class="field"><label for="passports">Passports we hold</label><input type="text" id="passports" placeholder="Netherlands, Lebanon"></div>
+      <div class="field"><label for="visa">Visa limits or places we can't go</label><input type="text" id="visa"></div>
+      <div class="row">
+        <div class="field"><label for="weather_imp">How much weather matters</label>
+          <select id="weather_imp"><option value="low">A little</option><option value="medium" selected>Somewhat</option><option value="high">A lot</option></select></div>
+        <div class="field"><label for="weather_notes">Weather wishes</label><input type="text" id="weather_notes" placeholder="Warm, no rainy season"></div>
+      </div>
+      <div class="field"><label for="programs">Loyalty programs</label><input type="text" id="programs" placeholder="Flying Blue, Marriott Bonvoy"></div>
+      <div class="field"><label for="points">Points or miles we could use</label><input type="text" id="points"></div>
+      <div class="field"><label for="perks">Credit card travel perks</label><input type="text" id="perks" placeholder="Free bag, lounge access, travel insurance"></div>
+    </div>
+
+    <div id="errors" class="errors"></div>
+
+    <div id="done" class="card done">
+      <h2><span class="n">✓</span>Almost there</h2>
+      <ol>
+        <li>A GitHub tab just opened with your answers filled in.</li>
+        <li>Click the green <b>Commit changes</b> button, then <b>Commit changes</b> again in the box that pops up.</li>
+        <li>That's it. In a minute or two GitHub updates the trip brief and runs the first flight check.</li>
+      </ol>
+      <p class="hint">No tab opened? Your browser may have blocked it. <a id="manual_link" href="#" target="_blank" rel="noopener">Open it here</a>.</p>
+      <details><summary>See what was sent</summary><pre id="preview"></pre></details>
+    </div>
+  </form>
+</main>
+
+<div class="sticky"><div><button class="btn primary" id="save">Save to GitHub</button></div></div>
+
+<script>
+(() => {
+  const OWNER = "MelissaKhattar", REPO = "trip-planner", BRANCH = "main";
+  const BRIEF_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/shared/trip-brief.json`;
+  const VIBES = ["beach", "city", "food", "adventure", "relaxing", "nature", "culture", "nightlife", "ski"];
+  const $ = (id) => document.getElementById(id);
+  const list = (s) => (s || "").split(",").map(x => x.trim()).filter(Boolean);
+  const codes = (s) => list(s).map(x => x.toUpperCase());
+  const num = (id) => { const v = $(id).value.trim(); return v === "" ? null : Math.max(0, parseInt(v, 10)); };
+
+  // vibe chips
+  $("vibes").innerHTML = VIBES.map(v =>
+    `<label><input type="checkbox" value="${v}"><span>${v[0].toUpperCase() + v.slice(1)}</span></label>`).join("");
+
+  // destinations
+  function addDest(name = "", airports = "") {
+    const row = document.createElement("div");
+    row.className = "dest";
+    row.innerHTML = `<input type="text" placeholder="City or place" class="d-name">
+      <input type="text" placeholder="LIS" class="d-air">
+      <button type="button" class="btn x" aria-label="Remove">✕</button>`;
+    row.querySelector(".d-name").value = name;
+    row.querySelector(".d-air").value = airports;
+    row.querySelector("button").onclick = () => row.remove();
+    $("dests").appendChild(row);
+  }
+  $("add_dest").onclick = () => addDest();
+
+  // date mode
+  function syncFlex() {
+    const mode = document.querySelector("input[name=flex]:checked").value;
+    $("dates_exact").classList.toggle("hidden", mode === "month");
+    $("pm_wrap").classList.toggle("hidden", mode !== "plus_minus");
+    $("month_wrap").classList.toggle("hidden", mode !== "month");
+  }
+  document.querySelectorAll("input[name=flex]").forEach(r => r.onchange = syncFlex);
+
+  // budget total
+  function syncTotal() {
+    const t = ["b_flights", "b_stays", "b_spend"].map(num).reduce((a, b) => a + (b || 0), 0);
+    $("total").textContent = t ? `Total trip budget: ${t.toLocaleString()} ${$("currency").value}` : "Total: not set";
+  }
+  ["b_flights", "b_stays", "b_spend", "currency"].forEach(id => $(id).addEventListener("input", syncTotal));
+
+  // fill from the current brief
+  function fill(b) {
+    $("trip_name").value = b.trip_name || "";
+    $("adults").value = b.travelers?.adults ?? 2;
+    $("children").value = b.travelers?.children ?? 0;
+    $("home_airport").value = b.origin?.home_airport || "";
+    $("nearby").value = (b.origin?.nearby_airports || []).join(", ");
+    document.querySelectorAll("#vibes input").forEach(i => i.checked = (b.vibe || []).includes(i.value));
+    $("wishes").value = b.wishes || "";
+    const d = b.dates || {};
+    const r = document.querySelector(`input[name=flex][value=${d.flexibility || "plus_minus"}]`);
+    if (r) r.checked = true;
+    $("depart").value = d.depart || ""; $("return").value = d.return || "";
+    $("pm").value = d.plus_minus_days ?? 3; $("month").value = d.month || "";
+    $("nmin").value = b.trip_length_nights?.min ?? 7; $("nmax").value = b.trip_length_nights?.max ?? 10;
+    $("help_choosing").checked = !!b.destination?.help_choosing;
+    $("dests").innerHTML = "";
+    (b.destination?.candidates || []).forEach(c => addDest(c.name, (c.airports || []).join(", ")));
+    const f = b.flights || {};
+    $("cabin").value = f.cabin || "economy"; $("bags").value = f.checked_bags ?? 1;
+    $("stops").value = String(Math.min(2, f.max_stops ?? 1)); $("layover").value = f.max_layover_hours ?? 4;
+    $("redeyes").checked = !!f.allow_red_eyes; $("openjaw").checked = f.consider_open_jaw !== false;
+    $("avoid").value = (f.avoid_airlines || []).join(", ");
+    const bu = b.budget || {};
+    $("currency").value = bu.currency || "EUR";
+    $("b_flights").value = bu.flights ?? ""; $("b_stays").value = bu.stays ?? ""; $("b_spend").value = bu.spending ?? "";
+    const a = b.alerts || {};
+    $("target").value = a.target_price_per_person ?? ""; $("below").value = a.below_average_pct ?? 15; $("rising").value = a.rising_days ?? 3;
+    const s = b.stays || {};
+    $("hoods").value = (s.neighborhoods || []).join(", "); $("help_area").checked = !!s.help_picking;
+    $("near").value = (s.near || []).join(", "); $("rentals").checked = (s.types || ["hotel", "rental"]).includes("rental");
+    $("freecancel").checked = s.prefer_free_cancellation !== false;
+    const c = b.constraints || {};
+    $("passports").value = (c.passports || []).join(", "); $("visa").value = c.visa_notes || "";
+    $("weather_imp").value = c.weather_importance || "medium"; $("weather_notes").value = c.weather_notes || "";
+    const l = b.loyalty || {};
+    $("programs").value = (l.programs || []).join(", "); $("points").value = l.points_notes || ""; $("perks").value = l.card_perks || "";
+  }
+
+  fetch(BRIEF_URL + "?t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(b => {
+      if (b) {
+        fill(b);
+        $("status").textContent = `Editing your current trip: ${b.trip_name || b.trip_id}. Change anything and save.`;
+      } else {
+        $("new_trip").checked = true;
+        $("status").textContent = "No trip yet. Fill this in to start your first one.";
+        addDest();
+      }
+    })
+    .catch(() => { $("status").textContent = "Couldn't load your current trip, so the form starts empty."; addDest(); })
+    .finally(() => { syncFlex(); syncTotal(); });
+
+  function collect() {
+    const flex = document.querySelector("input[name=flex]:checked").value;
+    const dests = [...document.querySelectorAll("#dests .dest")].map(r => ({
+      name: r.querySelector(".d-name").value.trim(),
+      airports: codes(r.querySelector(".d-air").value),
+    })).filter(d => d.name);
+    const bud = { currency: $("currency").value, flights: num("b_flights"), stays: num("b_stays"), spending: num("b_spend") };
+    return {
+      new_trip: $("new_trip").checked,
+      trip_name: $("trip_name").value.trim() || (dests.map(d => d.name).join(", ") || "Next trip"),
+      travelers: { adults: num("adults") || 1, children: num("children") || 0 },
+      origin: { home_airport: $("home_airport").value.trim().toUpperCase(), nearby_airports: codes($("nearby").value) },
+      vibe: [...document.querySelectorAll("#vibes input:checked")].map(i => i.value),
+      wishes: $("wishes").value.trim(),
+      dates: {
+        flexibility: flex,
+        depart: flex === "month" ? null : ($("depart").value || null),
+        return: flex === "month" ? null : ($("return").value || null),
+        plus_minus_days: num("pm") || 3,
+        month: flex === "month" ? ($("month").value || null) : null,
+      },
+      trip_length_nights: { min: num("nmin") || 1, max: num("nmax") || 1 },
+      destination: { candidates: dests, help_choosing: $("help_choosing").checked },
+      flights: {
+        cabin: $("cabin").value, checked_bags: num("bags") ?? 0, max_stops: parseInt($("stops").value, 10),
+        max_layover_hours: num("layover") || 4, allow_red_eyes: $("redeyes").checked,
+        avoid_airlines: list($("avoid").value), consider_open_jaw: $("openjaw").checked,
+      },
+      budget: bud,
+      alerts: { target_price_per_person: num("target"), below_average_pct: num("below") || 15, rising_days: num("rising") || 3 },
+      stays: {
+        neighborhoods: list($("hoods").value), help_picking: $("help_area").checked, near: list($("near").value),
+        types: $("rentals").checked ? ["hotel", "rental"] : ["hotel"], prefer_free_cancellation: $("freecancel").checked,
+      },
+      constraints: {
+        passports: list($("passports").value), visa_notes: $("visa").value.trim(),
+        weather_importance: $("weather_imp").value, weather_notes: $("weather_notes").value.trim(),
+      },
+      loyalty: { programs: list($("programs").value), points_notes: $("points").value.trim(), card_perks: $("perks").value.trim() },
+    };
+  }
+
+  function check(b) {
+    const e = [];
+    if (!/^[A-Z]{3}$/.test(b.origin.home_airport)) e.push("Home airport needs a 3 letter code, like AMS.");
+    const bad = b.origin.nearby_airports.filter(c => !/^[A-Z]{3}$/.test(c));
+    if (bad.length) e.push(`These aren't 3 letter airport codes: ${bad.join(", ")}.`);
+    if (!b.destination.candidates.length && !b.destination.help_choosing)
+      e.push('Add at least one place, or tick "Find ideas".');
+    b.destination.candidates.forEach(d => {
+      if (d.airports.some(c => !/^[A-Z]{3}$/.test(c))) e.push(`Airport codes for ${d.name} should look like LIS.`);
+    });
+    if (b.dates.flexibility === "month") {
+      if (!b.dates.month) e.push("Pick a month.");
+    } else {
+      if (!b.dates.depart || !b.dates.return) e.push("Pick a leave and come back date.");
+      else if (b.dates.return <= b.dates.depart) e.push("Come back date must be after the leave date.");
+    }
+    if (b.trip_length_nights.min > b.trip_length_nights.max) e.push("Shortest trip can't be longer than the longest trip.");
+    return e;
+  }
+
+  $("save").onclick = (ev) => {
+    ev.preventDefault();
+    const b = collect();
+    const errs = check(b);
+    if (errs.length) {
+      $("errors").innerHTML = "<b>Please fix:</b><ul>" + errs.map(x => `<li>${x}</li>`).join("") + "</ul>";
+      $("errors").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    $("errors").innerHTML = "";
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
+    const body = JSON.stringify(b, null, 2) + "\n";
+    const url = `https://github.com/${OWNER}/${REPO}/new/${BRANCH}?filename=` +
+      encodeURIComponent(`shared/inbox/brief-${stamp}.json`) + "&value=" + encodeURIComponent(body) +
+      "&message=" + encodeURIComponent(`Trip form: ${b.trip_name}`);
+    $("manual_link").href = url;
+    $("preview").textContent = body;
+    $("done").classList.add("show");
+    window.open(url, "_blank", "noopener");
+    $("done").scrollIntoView({ behavior: "smooth" });
+  };
+})();
+</script>
+</body>
+</html>
