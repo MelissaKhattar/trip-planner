@@ -56,6 +56,16 @@
   .bar > div { height: 100%; background: var(--accent); }
   .empty { color: var(--muted); font-style: italic; }
   .tablewrap { overflow-x: auto; }
+  td.pick { width: 34px; }
+  td.pick input { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+  .savebar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px 16px; background: linear-gradient(transparent, var(--bg) 30%); display: none; }
+  .savebar.show { display: block; }
+  .savebar > div { max-width: 860px; margin: 0 auto; display: flex; gap: 12px; align-items: center; background: var(--card);
+                   border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+  .savebar span { flex: 1; font-size: .92rem; }
+  .savebar button { border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer;
+                    background: var(--accent); color: var(--card); }
+  .saved { display: none; } .saved.show { display: block; }
   @media (max-width: 520px) { .hide-sm { display: none; } }
 </style>
 </head>
@@ -78,6 +88,11 @@
   <div class="card">
     <h2>Destination ideas <small id="ideas_meta"></small></h2>
     <div id="ideas"><p class="empty">No ideas yet. Tick "Also suggest places" in the form.</p></div>
+    <div id="saved" class="saved status muted" style="margin-top:12px">
+      A GitHub tab opened with your picks. Click the green <b>Commit changes</b> button (twice). GitHub then runs a
+      deeper search on your picks (all date options, one ways, open jaw) and posts the result in Telegram.
+      No tab? <a id="picks_link" href="#" target="_blank" rel="noopener">Open it here</a>.
+    </div>
   </div>
 
   <div class="card">
@@ -85,6 +100,7 @@
     <div id="quota" class="muted">Loading...</div>
   </div>
 </main>
+<div class="savebar" id="savebar"><div><span id="savemsg"></span><button id="savepicks">Save picks</button></div></div>
 
 <script>
 (() => {
@@ -193,15 +209,19 @@
 
     // ideas
     const ideas = await getJSON("destination-ideas.json");
-    if (ideas && ideas.trip_id === brief.trip_id && ideas.ideas?.length) {
+    trackedNow = new Set((brief.destination?.candidates || []).map(c => c.name));
+    if ($("savebar").classList.contains("show")) { /* keep the user's ticks while picking */ }
+    else if (ideas && ideas.trip_id === brief.trip_id && ideas.ideas?.length) {
       const tracked = new Set((brief.destination?.candidates || []).map(c => c.name));
       $("ideas_meta").textContent = `${ideas.weather_rule} · ${ago(ideas.created_at)}`;
       const list = ideas.ideas.slice(0, 12);
       $("ideas").innerHTML = (ideas.warnings || []).map(w => `<p class="muted">${esc(w)}</p>`).join("") +
-        `<div class="tablewrap"><table><thead><tr><th>Place</th><th class="num">Flights, all of you</th><th class="num">Per person</th><th class="num hide-sm">Hotel/night</th><th class="num">Avg high</th><th class="num hide-sm">Rainy days</th></tr></thead><tbody>` +
+        `<p class="muted" style="margin:0 0 6px">Tick the places you like and press <b>Save picks</b>. We'll track only those and search them in depth.</p>` +
+        `<div class="tablewrap"><table><thead><tr><th></th><th>Place</th><th class="num">Flights, all of you</th><th class="num">Per person</th><th class="num hide-sm">Hotel/night</th><th class="num">Avg high</th><th class="num hide-sm">Rainy days</th></tr></thead><tbody>` +
         list.map(i => {
           const w = i.weather;
           return `<tr class="${i.weather_ok === false ? "nomatch" : ""}">
+            <td class="pick"><input type="checkbox" data-name="${esc(i.name)}" data-airport="${esc(i.airport)}" ${tracked.has(i.name) ? "checked" : ""} aria-label="Track ${esc(i.name)}"></td>
             <td><b>${esc(i.name)}</b>${tracked.has(i.name) ? ' <span class="badge sug">tracking</span>' : ""}<br><span class="muted">${esc(i.country)} · ${esc(i.airport)}${w?.month && (ideas.months || []).length > 1 ? " · best in " + esc(w.month) : ""}</span></td>
             <td class="num">${i.flight_price ? money(i.flight_price, ideas.currency) : "?"}</td>
             <td class="num">${i.flight_price ? money(i.flight_price / pax, ideas.currency) : "?"}</td>
@@ -222,6 +242,33 @@
       $("quota").textContent = "No searches used yet this month.";
     }
   }
+
+  // picking ideas to track
+  let trackedNow = new Set();
+  function pickState() {
+    const boxes = [...document.querySelectorAll("#ideas input[type=checkbox]")];
+    const track = boxes.filter(b => b.checked).map(b => ({ name: b.dataset.name, airports: [b.dataset.airport] }));
+    const untrack = boxes.filter(b => !b.checked && trackedNow.has(b.dataset.name)).map(b => b.dataset.name);
+    const changed = boxes.some(b => b.checked !== trackedNow.has(b.dataset.name));
+    return { track, untrack, changed };
+  }
+  document.addEventListener("change", (e) => {
+    if (!e.target.closest("#ideas")) return;
+    const st = pickState();
+    $("savebar").classList.toggle("show", st.changed);
+    $("savemsg").textContent = `${st.track.length} picked` + (st.track.length > 4 ? " (more than 4 means fewer checks each)" : "");
+  });
+  $("savepicks").onclick = () => {
+    const st = pickState();
+    const body = JSON.stringify({ kind: "picks", track: st.track, untrack: st.untrack }, null, 2) + "\n";
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
+    const url = `https://github.com/${OWNER}/${REPO}/new/${BRANCH}?filename=` +
+      encodeURIComponent(`shared/inbox/picks-${stamp}.json`) + "&value=" + encodeURIComponent(body);
+    $("picks_link").href = url;
+    $("saved").classList.add("show");
+    $("savebar").classList.remove("show");
+    window.open(url, "_blank", "noopener");
+  };
 
   async function refresh() {
     const running = await loadRuns();

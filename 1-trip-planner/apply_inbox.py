@@ -71,6 +71,9 @@ def main() -> int:
     newest = files[-1]
     incoming = json.loads(newest.read_text(encoding="utf-8"))
     current = load_brief()
+
+    if incoming.get("kind") == "picks":
+        return apply_picks(current, incoming, files)
     new_trip = bool(incoming.get("new_trip")) or not current
 
     from planner import slug  # same folder
@@ -107,11 +110,39 @@ def main() -> int:
     return 0
 
 
-def _write_outputs(help_choosing: str) -> None:
+def apply_picks(current: dict | None, incoming: dict, files: list[Path]) -> int:
+    """Picks from the Results page: track the chosen ideas, stop tracking the rest."""
+    if not current:
+        print("No trip brief yet, so there's nothing to add picks to.")
+        return 1
+    untrack = {n.lower() for n in incoming.get("untrack", [])}
+    keep = [c for c in current["destination"]["candidates"]
+            if not c.get("suggested") and c["name"].lower() not in untrack]
+    names = {c["name"].lower() for c in keep}
+    for p in incoming.get("track", []):
+        airports = [a.strip().upper() for a in p.get("airports", []) if a.strip()]
+        if p.get("name") and airports and p["name"].lower() not in names:
+            keep.append({"name": p["name"], "airports": airports, "picked": True})
+            names.add(p["name"].lower())
+    current["destination"]["candidates"] = keep
+    # You chose yourselves, so stop adding automatic suggestions on later saves.
+    current["destination"]["help_choosing"] = False
+    save_brief(current)
+    DONE.mkdir(parents=True, exist_ok=True)
+    for f in files:
+        f.rename(DONE / f.name)
+    print("Now tracking: " + ", ".join(c["name"] for c in keep))
+    print("help_choosing=no")
+    _write_outputs("no", deep="yes")
+    return 0
+
+
+def _write_outputs(help_choosing: str, deep: str = "no") -> None:
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a", encoding="utf-8") as f:
             f.write(f"help_choosing={help_choosing}\n")
+            f.write(f"deep={deep}\n")
 
 
 if __name__ == "__main__":
