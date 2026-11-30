@@ -105,7 +105,18 @@
 <script>
 (() => {
   const OWNER = "MelissaKhattar", REPO = "trip-planner", BRANCH = "main";
-  const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/shared/`;
+  let RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/shared/`;
+  let lastSha = "", lastRunStamp = "";
+  async function pinLatestCommit() {
+    // Files read by commit id are never stale. Costs 1 GitHub call, so only done when something changed.
+    try {
+      const r = await fetch(`${API}/commits/${BRANCH}`, { cache: "no-store", headers: { Accept: "application/vnd.github.sha" } });
+      if (r.ok) {
+        const sha = (await r.text()).trim();
+        if (/^[0-9a-f]{40}$/.test(sha)) { lastSha = sha; RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${sha}/shared/`; }
+      }
+    } catch {}
+  }
   const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -144,7 +155,7 @@
       const r = await fetch(`${API}/actions/runs?per_page=5`, { cache: "no-store" });
       if (!r.ok) throw new Error();
       const runs = (await r.json()).workflow_runs.filter(x => x.name !== "pages build and deployment").slice(0, 4);
-      if (!runs.length) { $("runs").innerHTML = '<p class="empty">No runs yet.</p>'; return false; }
+      if (!runs.length) { $("runs").innerHTML = '<p class="empty">No runs yet.</p>'; return { running: false, changed: false }; }
       $("runs").innerHTML = runs.map(x => {
         const live = x.status !== "completed";
         const cls = live ? "live" : (x.conclusion === "success" ? "ok" : "fail");
@@ -153,10 +164,13 @@
           <a href="${x.html_url}" target="_blank" rel="noopener"><b>${esc(x.name)}</b> ${state}</a>
           <span class="muted">${ago(x.run_started_at || x.created_at)}</span></div>`;
       }).join("");
-      return runs.some(x => x.status !== "completed");
+      const stamp = runs.map(x => x.id + x.status).join(",");
+      const changed = stamp !== lastRunStamp;
+      lastRunStamp = stamp;
+      return { running: runs.some(x => x.status !== "completed"), changed };
     } catch {
       $("runs").innerHTML = '<p class="empty">Couldn\'t reach GitHub just now.</p>';
-      return false;
+      return { running: false, changed: false };
     }
   }
 
@@ -178,8 +192,9 @@
     const target = brief.alerts?.target_price_per_person;
     if (rts.length) {
       const byDest = {};
-      rts.forEach(r => (byDest[r.destination] ||= []).push(r));
       const cands = brief.destination?.candidates || [];
+      const trackedNames = new Set(cands.map(c => c.name));
+      rts.filter(r => !trackedNames.size || trackedNames.has(r.destination)).forEach(r => (byDest[r.destination] ||= []).push(r));
       const rows = Object.entries(byDest).map(([dest, recs]) => {
         recs.sort((a, b) => a.checked_at.localeCompare(b.checked_at));
         const latestDay = recs[recs.length - 1].checked_at.slice(0, 10);
@@ -193,6 +208,10 @@
         const top = (best.top || [])[0] || {};
         const sug = cands.find(c => c.name === dest)?.suggested;
         const hitsTarget = target && pp <= target;
+        const dates = [...today].sort((a, b) => a.lowest_price - b.lowest_price);
+        const datesHtml = dates.length > 1 ? `<details class="meta" style="margin-top:4px"><summary>All ${dates.length} date options checked</summary>` +
+          dates.map(d => `${fmtDate(d.depart)} to ${fmtDate(d.return)}: <b>${money(d.lowest_price / pax, cur)}</b> pp` +
+            (d.google?.price_level ? ` (${esc(d.google.price_level)})` : "")).join("<br>") + "</details>" : "";
         return { pp, html: `<div class="flight">
           <div><div class="where">${esc(dest)} ${sug ? '<span class="badge sug">suggested</span>' : ""}
             ${level ? `<span class="badge ${esc(level)}">Google: ${esc(level)}</span>` : ""}
@@ -201,11 +220,30 @@
               ${top.stops === 0 ? "direct" : top.stops ? top.stops + " stop" + (top.stops > 1 ? "s" : "") : ""}
               ${top.total_minutes ? "· " + dur(top.total_minutes) + " outbound" : ""}
               · ${esc(top.from || "")} → ${esc(top.to || "")}</div>
-            <div class="meta">${g.typical_price_range ? `Usual for this route: ${money(g.typical_price_range[0], cur)} to ${money(g.typical_price_range[1], cur)} total · ` : ""}checked ${ago(best.checked_at)} · ${Object.keys(daily).length} day${Object.keys(daily).length === 1 ? "" : "s"} of history</div></div>
+            <div class="meta">${g.typical_price_range ? `Usual for this route: ${money(g.typical_price_range[0], cur)} to ${money(g.typical_price_range[1], cur)} total · ` : ""}checked ${ago(best.checked_at)} · ${Object.keys(daily).length} day${Object.keys(daily).length === 1 ? "" : "s"} of history</div>${datesHtml}</div>
           <div><div class="price">${money(pp, cur)}</div><div class="meta" style="text-align:right">per person · ${money(best.lowest_price, cur)} total</div>${spark(Object.values(daily))}</div>
         </div>` };
       }).sort((a, b) => a.pp - b.pp);
-      $("flights").innerHTML = rows.map(r => r.html).join("") +
+      // round trip vs two one ways vs open jaw, from the last deeper search
+      let cmpHtml = "";
+      const cmp = await getJSON("flight-comparison.json");
+      if (cmp && cmp.trip_id === brief.trip_id && cmp.two_one_ways) {
+        const ow = cmp.two_one_ways;
+        const owDest = log.find(r => r.kind === "one_way_out" && r.depart === ow.depart)?.destination;
+        const sameRt = log.filter(r => r.kind === "round_trip" && r.destination === owDest && r.depart === ow.depart && r.return === ow.return && r.lowest_price)
+          .sort((a, b) => b.checked_at.localeCompare(a.checked_at))[0];
+        const lines = [];
+        if (sameRt) {
+          const diff = sameRt.lowest_price - ow.total;
+          lines.push(`${esc(owDest)}, ${fmtDate(ow.depart)} to ${fmtDate(ow.return)}: return ticket <b>${money(sameRt.lowest_price / pax, cur)}</b> pp vs two one ways <b>${money(ow.total / pax, cur)}</b> pp` +
+            (diff > 0 ? ` · <span class="badge low">one ways save ${money(diff / pax, cur)} pp</span>` : " · return ticket is cheaper"));
+        } else {
+          lines.push(`${esc(owDest || "")} two one ways, ${fmtDate(ow.depart)} to ${fmtDate(ow.return)}: <b>${money(ow.total / pax, cur)}</b> pp`);
+        }
+        if (cmp.open_jaw) lines.push(`Open jaw (${esc(cmp.open_jaw.destination)}): from <b>${money(cmp.open_jaw.lowest_price / pax, cur)}</b> pp, a rough hint only`);
+        cmpHtml = `<div class="flight" style="display:block"><div class="where">Ticket types compared</div><div class="meta">${lines.join("<br>")}</div></div>`;
+      }
+      $("flights").innerHTML = rows.map(r => r.html).join("") + cmpHtml +
         `<p class="muted" style="margin:10px 0 0">Your own price history builds up daily. Until there are a few weeks of it, Google's verdict is the best guide.${target ? "" : " Add a target price in the form to get alerts."}</p>`;
     }
 
@@ -274,11 +312,12 @@
   };
 
   async function refresh() {
-    const running = await loadRuns();
+    const { running, changed } = await loadRuns();
+    if (changed || !lastSha) await pinLatestCommit();
     await loadData();
     $("refreshed").textContent = "updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    // Check more often while something is running. GitHub allows 60 checks an hour.
-    setTimeout(refresh, running ? 30000 : 120000);
+    // Check more often while something is running. GitHub allows 60 checks an hour per device.
+    setTimeout(refresh, running ? 45000 : 180000);
   }
   refresh();
 })();
