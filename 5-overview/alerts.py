@@ -233,13 +233,53 @@ def send_ideas(preview: bool = False) -> int:
     return 0
 
 
+def send_summary(preview: bool = False) -> int:
+    """A short snapshot: current cheapest price per tracked place, plus the best ideas."""
+    brief = load_brief()
+    if not brief:
+        print("No trip brief yet.")
+        return 0
+    cur = brief["budget"]["currency"]
+    lows = daily_lows(load_log(brief["trip_id"]))
+    lines = []
+    for dest, days in lows.items():
+        rec = days[max(days)]
+        pp = per_person(rec)
+        level = ((rec.get("google") or {}).get("price_level") or "").lower()
+        verdict = {"low": "🟢 low", "typical": "🟡 typical", "high": "🔴 high"}.get(level, "")
+        lines.append((pp, f"• <b>{telegram.esc(dest)}</b>: {round(pp)} {cur} pp ({rec['lowest_price']} total) "
+                          f"{verdict}\n   {describe(rec)}"))
+    lines.sort()
+    target = (brief.get("alerts") or {}).get("target_price_per_person")
+    text = f"✈️ <b>{telegram.esc(brief.get('trip_name') or 'Our trip')}: first look</b>\n\n"
+    text += ("<b>Cheapest so far</b>\n" + "\n".join(l for _, l in lines)) if lines else "No flight prices yet."
+    text += ("\n\nTarget: " + f"{target} {cur} per person" if target
+             else "\n\nNo target price yet. Add one in the form to get alerts.")
+    if IDEAS_PATH.exists():
+        ideas = json.loads(IDEAS_PATH.read_text(encoding="utf-8"))
+        if ideas.get("trip_id") == brief["trip_id"]:
+            tracked = {c["name"] for c in brief["destination"]["candidates"]}
+            more = [i for i in ideas.get("ideas", []) if i.get("weather_ok") is not False and i["name"] not in tracked][:4]
+            if more:
+                text += "\n\n<b>Other ideas</b> (rough prices)\n" + "\n".join(
+                    f"• {telegram.esc(i['name'])}: ~{i.get('flight_price', '?')} {cur}"
+                    + (f", {i['weather']['avg_high_c']}°C" if i.get("weather") else "") for i in more)
+    text += f"\n\n<a href=\"{telegram.RESULTS_URL}\">Results page</a> · <a href=\"{telegram.FORM_URL}\">Trip form</a>"
+    if preview:
+        print(text)
+        return 0
+    return 0 if telegram.send(text) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Send trip alerts to Telegram")
-    parser.add_argument("action", nargs="?", default="check", choices=["check", "ideas", "preview"])
+    parser.add_argument("action", nargs="?", default="check", choices=["check", "ideas", "summary", "preview"])
     args = parser.parse_args(argv)
     load_env_file()
     if args.action == "ideas":
         return send_ideas()
+    if args.action == "summary":
+        return send_summary()
     return run_alerts(preview=args.action == "preview")
 
 

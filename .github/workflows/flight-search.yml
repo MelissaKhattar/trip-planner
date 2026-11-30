@@ -66,6 +66,7 @@ jobs:
             python 1-trip-planner/discover.py list
           elif [ "${{ inputs.mode }}" = "telegram-setup" ]; then
             python 5-overview/telegram_setup.py
+            python 5-overview/alerts.py summary
           else
             python 2-flight-search/search.py "${{ inputs.mode }}"
             if [ "${{ inputs.mode }}" = "daily" ]; then python 5-overview/alerts.py; fi
