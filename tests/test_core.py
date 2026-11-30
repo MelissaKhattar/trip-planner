@@ -51,7 +51,27 @@ class TestFilters(unittest.TestCase):
         self.assertEqual(rec["google"]["price_level"], "typical")
 
 
+class TestMonths(unittest.TestCase):
+    def test_several_months(self):
+        b = json.loads(json.dumps(BRIEF))
+        b["dates"].update({"flexibility": "month", "months": ["2027-02", "2027-04"], "month": "2027-02"})
+        self.assertEqual(validate_brief(b), [])
+        months = {p[0][:7] for p in search.all_date_pairs(b, today=date(2026, 11, 30))}
+        self.assertEqual(months, {"2027-02", "2027-04"})
+
+
 class TestDiscover(unittest.TestCase):
+    def test_suggestions_keep_own_places(self):
+        b = json.loads(json.dumps(BRIEF))
+        result = {"wish": "hot", "ideas": [
+            {"name": "Lisbon", "airport": "LIS", "weather_ok": True, "weather": None},
+            {"name": "Faro", "airport": "FAO", "weather_ok": True, "weather": None},
+            {"name": "Oslo", "airport": "OSL", "weather_ok": False, "weather": None},
+            {"name": "Crete", "airport": "HER", "weather_ok": None, "weather": None}]}
+        picks = discover.add_suggestions(b, result)
+        self.assertEqual([p["name"] for p in picks], ["Faro", "Crete"])
+        self.assertEqual([c["name"] for c in b["destination"]["candidates"]], ["Lisbon", "Porto", "Faro", "Crete"])
+
     def test_wish_mapping(self):
         self.assertEqual(discover.pick_interests("hot beach vibes")[0][1], "beaches")
         self.assertEqual(discover.pick_interests("good food")[0][1], "popular")

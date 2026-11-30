@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from common.brief import SHARED, load_brief, now_iso, validate_brief  # noqa: E402
+from common.brief import SHARED, load_brief, now_iso, trip_months, validate_brief  # noqa: E402
 from common import serpapi  # noqa: E402
 
 PRICE_LOG_DIR = SHARED / "price-log"
@@ -56,10 +56,12 @@ def all_date_pairs(brief: dict, today: date | None = None) -> list[tuple[str, st
     nmin, nmax = brief["trip_length_nights"]["min"], brief["trip_length_nights"]["max"]
 
     if dates["flexibility"] == "month":
-        y, m = map(int, dates["month"].split("-"))
-        start = date(y, m, 1)
-        end = date(y + (m == 12), (m % 12) + 1, 1) - timedelta(days=1)
-        departs = [start + timedelta(days=i) for i in range((end - start).days + 1)]
+        departs = []
+        for ym in trip_months(brief):
+            y, m = map(int, ym.split("-"))
+            start = date(y, m, 1)
+            end = date(y + (m == 12), (m % 12) + 1, 1) - timedelta(days=1)
+            departs += [start + timedelta(days=i) for i in range((end - start).days + 1)]
         pairs = [(d, d + timedelta(days=n)) for d in departs for n in range(nmin, nmax + 1)]
     else:
         dep, ret = _d(dates["depart"]), _d(dates["return"])
@@ -83,8 +85,9 @@ def ideal_pair(brief: dict, pairs: list[tuple[str, str]]) -> tuple[str, str] | N
     d = brief["dates"]
     if d["flexibility"] == "month":
         target_n = (brief["trip_length_nights"]["min"] + brief["trip_length_nights"]["max"]) // 2
-        mid = _d(d["month"] + "-15")
-        return min(pairs, key=lambda p: (abs((_d(p[0]) - mid).days), abs((_d(p[1]) - _d(p[0])).days - target_n)))
+        mids = [_d(m + "-15") for m in trip_months(brief)]
+        return min(pairs, key=lambda p: (min(abs((_d(p[0]) - mid).days) for mid in mids),
+                                         abs((_d(p[1]) - _d(p[0])).days - target_n)))
     dep, ret = _d(d["depart"]), _d(d["return"])
     return min(pairs, key=lambda p: abs((_d(p[0]) - dep).days) + abs((_d(p[1]) - ret).days))
 

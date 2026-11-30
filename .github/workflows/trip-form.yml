@@ -36,10 +36,9 @@ jobs:
         if: steps.brief.outputs.help_choosing == 'yes'
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
-        run: python 1-trip-planner/discover.py list
+        run: python 1-trip-planner/discover.py auto
 
       - name: First flight check
-        if: steps.brief.outputs.has_destinations == 'yes'
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         run: python 2-flight-search/search.py daily

@@ -120,7 +120,7 @@
       <div class="seg" id="flex">
         <label><input type="radio" name="flex" value="exact"> Exact dates</label>
         <label><input type="radio" name="flex" value="plus_minus" checked> Give or take</label>
-        <label><input type="radio" name="flex" value="month"> Any time in a month</label>
+        <label><input type="radio" name="flex" value="month"> Flexible months</label>
       </div>
       <div id="dates_exact" class="row">
         <div class="field"><label for="depart">Leave</label><input type="date" id="depart"></div>
@@ -131,8 +131,9 @@
         <input type="number" id="pm" min="1" max="7" value="3">
       </div>
       <div id="month_wrap" class="field hidden">
-        <label for="month">Which month</label>
-        <input type="month" id="month">
+        <label>Which months? <span class="hint">pick as many as you like</span></label>
+        <div class="chips" id="months"></div>
+        <p class="hint" id="months_hint"></p>
       </div>
       <div class="row">
         <div class="field"><label for="nmin">Shortest trip (nights)</label><input type="number" id="nmin" min="1" value="7"></div>
@@ -142,9 +143,10 @@
 
     <div class="card">
       <h2><span class="n">5</span>Where</h2>
-      <label class="toggle"><input type="checkbox" id="help_choosing"> Find ideas that match our mood and the weather</label>
-      <p class="hint" style="margin-top:-6px">Uses 1 or 2 of this month's searches. Ideas show up in the repo, and later in Telegram.</p>
-      <label>Places we already have in mind <span class="hint">airport codes help, like LIS or FAO</span></label>
+      <label class="toggle"><input type="checkbox" id="help_choosing" checked> Also suggest places that match our mood and the weather</label>
+      <p class="hint" style="margin-top:-6px">We'll track the best 2 suggestions next to your own places. Uses 1 or 2 searches each time you save.</p>
+      <div id="suggested" class="status hidden"></div>
+      <label>Places we already have in mind <span class="hint">optional. Airport codes help, like LIS or FAO</span></label>
       <div id="dests"></div>
       <div class="field"><button type="button" class="btn ghost" id="add_dest">+ Add a place</button></div>
     </div>
@@ -268,6 +270,25 @@
   }
   $("add_dest").onclick = () => addDest();
 
+  // month chips: the next 12 months
+  const MONTHS = (() => {
+    const out = [], now = new Date();
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+      out.push({ v: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+                 t: d.toLocaleString("en", { month: "short" }) + (d.getMonth() === 0 || i === 0 ? " " + d.getFullYear() : "") });
+    }
+    return out;
+  })();
+  $("months").innerHTML = MONTHS.map(m => `<label><input type="checkbox" value="${m.v}"><span>${m.t}</span></label>`).join("");
+  function syncMonthsHint() {
+    const n = document.querySelectorAll("#months input:checked").length;
+    $("months_hint").textContent = n > 3
+      ? "Heads up: with more than 3 months, each month gets fewer checks, because the monthly search budget is shared."
+      : "";
+  }
+  $("months").addEventListener("change", syncMonthsHint);
+
   // date mode
   function syncFlex() {
     const mode = document.querySelector("input[name=flex]:checked").value;
@@ -297,11 +318,28 @@
     const r = document.querySelector(`input[name=flex][value=${d.flexibility || "plus_minus"}]`);
     if (r) r.checked = true;
     $("depart").value = d.depart || ""; $("return").value = d.return || "";
-    $("pm").value = d.plus_minus_days ?? 3; $("month").value = d.month || "";
+    $("pm").value = d.plus_minus_days ?? 3;
+    const ms = d.months && d.months.length ? d.months : (d.month ? [d.month] : []);
+    ms.forEach(m => {
+      if (!MONTHS.some(x => x.v === m)) {
+        MONTHS.push({ v: m, t: m });
+        $("months").insertAdjacentHTML("beforeend", `<label><input type="checkbox" value="${m}"><span>${m}</span></label>`);
+      }
+    });
+    document.querySelectorAll("#months input").forEach(i => i.checked = ms.includes(i.value));
+    syncMonthsHint();
     $("nmin").value = b.trip_length_nights?.min ?? 7; $("nmax").value = b.trip_length_nights?.max ?? 10;
     $("help_choosing").checked = !!b.destination?.help_choosing;
     $("dests").innerHTML = "";
-    (b.destination?.candidates || []).forEach(c => addDest(c.name, (c.airports || []).join(", ")));
+    const cands = b.destination?.candidates || [];
+    cands.filter(c => !c.suggested).forEach(c => addDest(c.name, (c.airports || []).join(", ")));
+    if (!cands.some(c => !c.suggested)) addDest();
+    const sug = cands.filter(c => c.suggested);
+    if (sug.length) {
+      $("suggested").classList.remove("hidden");
+      $("suggested").textContent = "Currently suggested: " + sug.map(c => c.name).join(", ") +
+        ". These get refreshed each time you save.";
+    }
     const f = b.flights || {};
     $("cabin").value = f.cabin || "economy"; $("bags").value = f.checked_bags ?? 1;
     $("stops").value = String(Math.min(2, f.max_stops ?? 1)); $("layover").value = f.max_layover_hours ?? 4;
@@ -357,7 +395,8 @@
         depart: flex === "month" ? null : ($("depart").value || null),
         return: flex === "month" ? null : ($("return").value || null),
         plus_minus_days: num("pm") || 3,
-        month: flex === "month" ? ($("month").value || null) : null,
+        months: flex === "month" ? [...document.querySelectorAll("#months input:checked")].map(i => i.value).sort() : [],
+        month: null,
       },
       trip_length_nights: { min: num("nmin") || 1, max: num("nmax") || 1 },
       destination: { candidates: dests, help_choosing: $("help_choosing").checked },
@@ -386,12 +425,12 @@
     const bad = b.origin.nearby_airports.filter(c => !/^[A-Z]{3}$/.test(c));
     if (bad.length) e.push(`These aren't 3 letter airport codes: ${bad.join(", ")}.`);
     if (!b.destination.candidates.length && !b.destination.help_choosing)
-      e.push('Add at least one place, or tick "Find ideas".');
+      e.push('Add at least one place, or tick "Also suggest places".');
     b.destination.candidates.forEach(d => {
       if (d.airports.some(c => !/^[A-Z]{3}$/.test(c))) e.push(`Airport codes for ${d.name} should look like LIS.`);
     });
     if (b.dates.flexibility === "month") {
-      if (!b.dates.month) e.push("Pick a month.");
+      if (!b.dates.months.length) e.push("Pick at least one month.");
     } else {
       if (!b.dates.depart || !b.dates.return) e.push("Pick a leave and come back date.");
       else if (b.dates.return <= b.dates.depart) e.push("Come back date must be after the leave date.");

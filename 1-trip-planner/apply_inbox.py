@@ -73,9 +73,15 @@ def main() -> int:
 
     base = empty_brief() if new_trip else current
     brief = normalize(merge(base, incoming))
+    d = brief["dates"]
+    months = sorted(m for m in (d.get("months") or [d.get("month")]) if m)
+    d["months"], d["month"] = months, (months[0] if months else None)
+    if not brief["destination"].get("help_choosing"):
+        # Suggestions are only kept while you ask for them.
+        brief["destination"]["candidates"] = [c for c in brief["destination"]["candidates"] if not c.get("suggested")]
     if new_trip:
         d = brief["dates"]
-        when = d.get("month") if d.get("flexibility") == "month" else (d.get("depart") or "")[:7]
+        when = (d.get("month") or "") if d.get("flexibility") == "month" else (d.get("depart") or "")[:7]
         brief["trip_id"] = slug(f"{when}-{brief.get('trip_name') or 'trip'}")
         brief["status"] = "planning"
 

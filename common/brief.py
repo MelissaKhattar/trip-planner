@@ -53,7 +53,8 @@ def empty_brief() -> dict:
             "depart": None,       # YYYY-MM-DD, used for exact and plus_minus
             "return": None,       # YYYY-MM-DD, used for exact and plus_minus
             "plus_minus_days": 3,
-            "month": None,        # YYYY-MM, used for month mode
+            "month": None,        # first of "months", kept for older files
+            "months": [],         # YYYY-MM list, used for month mode (one or more months)
         },
         "trip_length_nights": {"min": 7, "max": 10},
         "flights": {
@@ -162,8 +163,12 @@ def validate_brief(b: dict) -> list[str]:
     if d.get("flexibility") not in FLEX_MODES:
         p.append(f"date flexibility must be one of {FLEX_MODES}")
     elif d["flexibility"] == "month":
-        if not d.get("month") or not re.match(r"^\d{4}-\d{2}$", d["month"]):
-            p.append("month must look like 2027-05")
+        months = trip_months(b)
+        if not months:
+            p.append("pick at least one month")
+        for m in months:
+            if not re.match(r"^\d{4}-\d{2}$", m):
+                p.append(f"month '{m}' must look like 2027-05")
     else:
         try:
             dep, ret = _parse_date(d.get("depart")), _parse_date(d.get("return"))
@@ -190,6 +195,15 @@ def validate_brief(b: dict) -> list[str]:
         p.append(f"weather importance must be one of {WEATHER_LEVELS}")
 
     return p
+
+
+def trip_months(b: dict) -> list[str]:
+    """The months to search in month mode, oldest first. Works with old briefs that have one 'month'."""
+    d = b.get("dates", {})
+    months = list(d.get("months") or [])
+    if not months and d.get("month"):
+        months = [d["month"]]
+    return sorted(dict.fromkeys(m for m in months if m))
 
 
 def all_destination_airports(b: dict) -> list[str]:

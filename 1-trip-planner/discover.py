@@ -6,6 +6,7 @@ weather for your month with free historical data from Open-Meteo.
 
     python 1-trip-planner/discover.py          # suggest places, then pick
     python 1-trip-planner/discover.py list     # only list ideas, don't change the brief
+    python 1-trip-planner/discover.py auto     # add the best 2 ideas next to your own places
 
 Results are saved to shared/destination-ideas.json either way.
 
@@ -28,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from common.brief import SHARED, load_brief, now_iso, save_brief  # noqa: E402
+from common.brief import SHARED, load_brief, now_iso, save_brief, trip_months  # noqa: E402
 from common import serpapi  # noqa: E402
 
 IDEAS_PATH = SHARED / "destination-ideas.json"
@@ -70,13 +71,11 @@ def temperature_rule(text: str) -> dict:
     return {"label": "no weather filter"}
 
 
-def trip_month(brief: dict) -> tuple[int, int]:
+def trip_month_list(brief: dict) -> list[tuple[int, int]]:
     d = brief["dates"]
-    if d["flexibility"] == "month" and d.get("month"):
-        y, m = d["month"].split("-")
-    else:
-        y, m = d["depart"][:4], d["depart"][5:7]
-    return int(y), int(m)
+    if d["flexibility"] == "month" and trip_months(brief):
+        return [(int(x[:4]), int(x[5:7])) for x in trip_months(brief)]
+    return [(int(d["depart"][:4]), int(d["depart"][5:7]))]
 
 
 def months_ahead(y: int, m: int, today: date) -> int:
@@ -89,17 +88,19 @@ def travel_duration(brief: dict) -> int:
 
 
 def explore_params(brief: dict, interest: str, today: date) -> tuple[dict, str | None]:
-    y, m = trip_month(brief)
-    ahead = months_ahead(y, m, today)
+    months = trip_month_list(brief)
+    y, m = months[0]
+    ahead = max(months_ahead(yy, mm, today) for yy, mm in months)
     warning = None
-    month_param = m
+    # Several months: let Google look across its whole window (next 6 months) in one search.
+    month_param = m if len(months) == 1 else 0
     if ahead > 5:
         month_param = 0
-        warning = (f"Your trip month is {ahead} months away and Google Explore only looks 6 months ahead, "
+        warning = (f"Your latest trip month is {ahead} months away and Google Explore only looks 6 months ahead, "
                    "so prices shown are for the next 6 months and only a rough guide. "
                    "The weather check still uses your real month.")
-    elif ahead < 0:
-        warning = "Your trip month is in the past. Update the dates in the brief."
+    elif min(months_ahead(yy, mm, today) for yy, mm in months) < 0:
+        warning = "One of your trip months is in the past. Update the dates in the brief."
     o = brief["origin"]
     p = {
         "engine": "google_travel_explore",
@@ -234,12 +235,24 @@ def discover(brief: dict, today: date | None = None) -> dict:
                 d["matched_interest"] = name
                 ideas[d["airport"]] = d
 
-    y, m = trip_month(brief)
-    wy = weather_year(y, m, today)
+    months = trip_month_list(brief)
     fake = os.environ.get("SERPAPI_FAKE_DIR")
     for d in ideas.values():
-        d["weather"] = usual_weather(d["lat"], d["lon"], wy, m, fake)
-        d["weather_ok"] = matches_weather(d["weather"], rule)
+        # Check the usual weather in each of your months and keep the best match.
+        by_month = []
+        for y, m in months:
+            w = usual_weather(d["lat"], d["lon"], weather_year(y, m, today), m, fake)
+            if w:
+                w["month"] = f"{y}-{m:02d}"
+                by_month.append(w)
+        matching = [w for w in by_month if matches_weather(w, rule)]
+        best = (matching or by_month or [None])[0]
+        if best and "min_high" in rule and by_month:
+            best = max(matching or by_month, key=lambda w: w["avg_high_c"])
+        d["weather"] = best
+        d["weather_by_month"] = by_month
+        d["weather_ok"] = matches_weather(best, rule)
+        d["good_months"] = [w["month"] for w in matching]
 
     ranked = rank(list(ideas.values()), brief)
     result = {
@@ -248,7 +261,7 @@ def discover(brief: dict, today: date | None = None) -> dict:
         "wish": text.strip(),
         "searched_for": [n for _, n in interests],
         "weather_rule": rule["label"],
-        "month": f"{y}-{m:02d}",
+        "months": [f"{y}-{m:02d}" for y, m in months],
         "currency": brief["budget"]["currency"],
         "warnings": warnings,
         "ideas": ranked,
@@ -271,7 +284,8 @@ def print_ideas(result: dict, limit: int = SHOW) -> None:
         return
     for i, d in enumerate(result["ideas"][:limit], 1):
         w = d.get("weather")
-        weather = f"{w['avg_high_c']}C highs, {w['rainy_days']} rainy day{'s' if w['rainy_days'] != 1 else ''}" if w else "weather unknown"
+        when = f" in {w['month']}" if w and len(result.get("months", [])) > 1 else ""
+        weather = f"{w['avg_high_c']}C highs{when}, {w['rainy_days']} rainy day{'s' if w['rainy_days'] != 1 else ''}" if w else "weather unknown"
         flag = {True: "", False: "  (weather doesn't match)", None: ""}[d.get("weather_ok")]
         price = f"flights about {d['flight_price']} {cur}" if d.get("flight_price") else "no flight price"
         hotel = f", hotels about {d['hotel_price']} {cur}/night" if d.get("hotel_price") else ""
@@ -299,9 +313,32 @@ def choose_and_save(brief: dict, result: dict) -> bool:
     return bool(picks)
 
 
+AUTO_PICKS = 2
+
+
+def add_suggestions(brief: dict, result: dict, count: int = AUTO_PICKS) -> list[dict]:
+    """Track the best ideas alongside your own places. Old suggestions are replaced, your own places stay."""
+    own = [c for c in brief["destination"]["candidates"] if not c.get("suggested")]
+    own_names = {c["name"].lower() for c in own}
+    own_airports = {a for c in own for a in c.get("airports", [])}
+    picks = []
+    for d in result["ideas"]:
+        if len(picks) >= count:
+            break
+        if d.get("weather_ok") is False:
+            continue
+        if d["name"].lower() in own_names or d["airport"] in own_airports:
+            continue
+        picks.append({"name": d["name"], "airports": [d["airport"]], "suggested": True,
+                      "why": f"matches '{result['wish'] or 'your mood'}'"
+                             + (f", about {d['weather']['avg_high_c']}C" if d.get("weather") else "")})
+    brief["destination"]["candidates"] = own + picks
+    return picks
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Suggest destinations that fit your wish")
-    parser.add_argument("action", nargs="?", default="pick", choices=["pick", "list"])
+    parser.add_argument("action", nargs="?", default="pick", choices=["pick", "list", "auto"])
     args = parser.parse_args(argv)
 
     brief = load_brief()
@@ -314,6 +351,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Search failed: {e}")
         return 1
     print_ideas(result)
+    if args.action == "auto":
+        picks = add_suggestions(brief, result)
+        save_brief(brief)
+        names = ", ".join(p["name"] for p in picks) or "none matched"
+        print(f"Tracking these suggestions next to your own places: {names}")
+        return 0
     if args.action == "pick" and sys.stdin.isatty() and choose_and_save(brief, result):
         save_brief(brief)
         print("Added to your trip brief. The daily flight search will include them.")

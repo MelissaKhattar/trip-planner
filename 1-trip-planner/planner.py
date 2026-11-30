@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from common.brief import (  # noqa: E402
+    trip_months,
     BRIEF_PATH,
     CABINS,
     IATA_RE,
@@ -172,15 +173,16 @@ def run_questions(b: dict) -> dict:
 
     section("Dates")
     d = b["dates"]
-    print("exact = fixed dates, plus_minus = a few days either side, month = any time in a month")
+    print("exact = fixed dates, plus_minus = a few days either side, month = any time in one or more months")
     d["flexibility"] = ask_choice("How flexible are your dates", ["exact", "plus_minus", "month"], d["flexibility"])
     if d["flexibility"] == "month":
         while True:
-            m = ask("Which month (YYYY-MM)", d["month"], required=True)
-            if re.match(r"^\d{4}-\d{2}$", m):
-                d["month"] = m
+            ms = ask_list("Which months (YYYY-MM)", trip_months(b))
+            if ms and all(re.match(r"^\d{4}-\d{2}$", m) for m in ms):
+                d["months"] = sorted(dict.fromkeys(ms))
+                d["month"] = d["months"][0]
                 break
-            print("  Please write the month like 2027-05.")
+            print("  Please write months like 2027-05, 2027-06.")
     else:
         d["depart"] = ask_date("Ideal departure date", d["depart"])
         d["return"] = ask_date("Ideal return date", d["return"])
@@ -264,7 +266,7 @@ def run_questions(b: dict) -> dict:
     default_name = b.get("trip_name") or (", ".join(c["name"] for c in candidates) or "Next trip")
     b["trip_name"] = ask("Short name for this trip", default_name, required=True)
     if not b.get("trip_id"):
-        when = d["month"] if d["flexibility"] == "month" else (d["depart"] or "")[:7]
+        when = trip_months(b)[0] if d["flexibility"] == "month" else (d["depart"] or "")[:7]
         b["trip_id"] = slug(f"{when}-{b['trip_name']}")
 
     return b
@@ -273,7 +275,7 @@ def run_questions(b: dict) -> dict:
 def summary(b: dict) -> str:
     d = b["dates"]
     if d["flexibility"] == "month":
-        when = f"any time in {d['month']}"
+        when = f"any time in {', '.join(trip_months(b))}"
     elif d["flexibility"] == "exact":
         when = f"{d['depart']} to {d['return']} (exact)"
     else:
