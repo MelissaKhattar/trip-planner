@@ -34,7 +34,7 @@ jobs:
       - name: Weekly wide scan (Mondays)
         if: github.event_name == 'schedule'
         env:
-          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SERPAPI_SECRET }}
         run: |
           if [ "$(date -u +%u)" = "1" ]; then
             python 2-flight-search/search.py weekly
@@ -45,13 +45,13 @@ jobs:
       - name: Daily check
         if: github.event_name == 'schedule'
         env:
-          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SERPAPI_SECRET }}
         run: python 2-flight-search/search.py daily
 
       - name: Manual run
         if: github.event_name == 'workflow_dispatch'
         env:
-          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SERPAPI_SECRET }}
         run: |
           if [ "${{ inputs.mode }}" = "discover" ]; then
             python 1-trip-planner/discover.py list

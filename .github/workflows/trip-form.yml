@@ -36,12 +36,12 @@ jobs:
         if: steps.brief.outputs.help_choosing == 'yes'
         continue-on-error: true
         env:
-          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SERPAPI_SECRET }}
         run: python 1-trip-planner/discover.py auto
 
       - name: First flight check
         env:
-          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SERPAPI_SECRET }}
         run: python 2-flight-search/search.py daily
 
       - name: Save results to the repo
