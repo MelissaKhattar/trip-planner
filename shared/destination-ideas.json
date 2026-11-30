@@ -1,0 +1,1711 @@
+{
+  "trip_id": "2027-01-next-trip",
+  "created_at": "2026-11-30T17:38:16+00:00",
+  "wish": "we want a warm winter getaway, preferabely next to the beach but not necessarily beach food adventure relaxing nature warm, sunny",
+  "searched_for": [
+    "beaches",
+    "outdoors"
+  ],
+  "weather_rule": "hot (average high 25C or more)",
+  "months": [
+    "2027-01",
+    "2027-02"
+  ],
+  "currency": "EUR",
+  "warnings": [],
+  "ideas": [
+    {
+      "name": "Dublin",
+      "country": "Ireland",
+      "airport": "DUB",
+      "lat": 53.3498053,
+      "lon": -6.2603097,
+      "flight_price": 108,
+      "hotel_price": null,
+      "start_date": "2027-01-18",
+      "end_date": "2027-02-03",
+      "stops": 0,
+      "flight_minutes": 100,
+      "airline": "Ryanair",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 9.5,
+        "rainy_days": 19,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 7.5,
+          "rainy_days": 20,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 9.5,
+          "rainy_days": 19,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "London",
+      "country": "United Kingdom",
+      "airport": "SEN",
+      "lat": 51.5072178,
+      "lon": -0.1275862,
+      "flight_price": 169,
+      "hotel_price": null,
+      "start_date": "2027-01-22",
+      "end_date": "2027-02-04",
+      "stops": 0,
+      "flight_minutes": 55,
+      "airline": "easyJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 10.3,
+        "rainy_days": 20,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 7.6,
+          "rainy_days": 18,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 10.3,
+          "rainy_days": 20,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Bath",
+      "country": "United Kingdom",
+      "airport": "BRS",
+      "lat": 51.3781018,
+      "lon": -2.3596827,
+      "flight_price": 176,
+      "hotel_price": null,
+      "start_date": "2027-02-06",
+      "end_date": "2027-02-22",
+      "stops": 0,
+      "flight_minutes": 80,
+      "airline": "easyJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 9.7,
+        "rainy_days": 21,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 9.7,
+          "rainy_days": 21,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Manchester",
+      "country": "United Kingdom",
+      "airport": "MAN",
+      "lat": 53.4807593,
+      "lon": -2.2426305,
+      "flight_price": 176,
+      "hotel_price": null,
+      "start_date": "2027-02-04",
+      "end_date": "2027-02-20",
+      "stops": 0,
+      "flight_minutes": 85,
+      "airline": "easyJet",
+      "matched_interest": "outdoors",
+      "weather": {
+        "avg_high_c": 8.7,
+        "rainy_days": 23,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 6.6,
+          "rainy_days": 19,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 8.7,
+          "rainy_days": 23,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Lugano",
+      "country": "Switzerland",
+      "airport": "MXP",
+      "lat": 46.0036778,
+      "lon": 8.951052,
+      "flight_price": 191,
+      "hotel_price": null,
+      "start_date": "2027-03-01",
+      "end_date": "2027-03-16",
+      "stops": 0,
+      "flight_minutes": 100,
+      "airline": "easyJet",
+      "matched_interest": "outdoors",
+      "weather": {
+        "avg_high_c": 12.0,
+        "rainy_days": 14,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 7.6,
+          "rainy_days": 10,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 12.0,
+          "rainy_days": 14,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Prague",
+      "country": "Czechia",
+      "airport": "PRG",
+      "lat": 50.0755381,
+      "lon": 14.4378005,
+      "flight_price": 195,
+      "hotel_price": null,
+      "start_date": "2027-02-25",
+      "end_date": "2027-03-12",
+      "stops": 0,
+      "flight_minutes": 90,
+      "airline": "easyJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 5.7,
+        "rainy_days": 10,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 0.4,
+          "rainy_days": 8,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 5.7,
+          "rainy_days": 10,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Split",
+      "country": "Croatia",
+      "airport": "SPU",
+      "lat": 43.5147118,
+      "lon": 16.4435148,
+      "flight_price": 217,
+      "hotel_price": null,
+      "start_date": "2027-05-10",
+      "end_date": "2027-05-26",
+      "stops": 0,
+      "flight_minutes": 130,
+      "airline": "easyJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 13.4,
+        "rainy_days": 17,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 11.2,
+          "rainy_days": 18,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 13.4,
+          "rainy_days": 17,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Barcelona",
+      "country": "Spain",
+      "airport": "BCN",
+      "lat": 41.3874374,
+      "lon": 2.1686496,
+      "flight_price": 226,
+      "hotel_price": null,
+      "start_date": "2027-05-09",
+      "end_date": "2027-05-25",
+      "stops": 0,
+      "flight_minutes": 140,
+      "airline": "Transavia and Vueling",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 16.3,
+        "rainy_days": 6,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 12.9,
+          "rainy_days": 10,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 16.3,
+          "rainy_days": 6,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Palma",
+      "country": "Spain",
+      "airport": "PMI",
+      "lat": 39.5726541,
+      "lon": 2.6568551,
+      "flight_price": 235,
+      "hotel_price": null,
+      "start_date": "2027-05-10",
+      "end_date": "2027-05-26",
+      "stops": 0,
+      "flight_minutes": 145,
+      "airline": "easyJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 16.9,
+        "rainy_days": 5,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 14.3,
+          "rainy_days": 15,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 16.9,
+          "rainy_days": 5,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "València",
+      "country": "Spain",
+      "airport": "VLC",
+      "lat": 39.4738338,
+      "lon": -0.3756348,
+      "flight_price": 238,
+      "hotel_price": null,
+      "start_date": "2027-04-12",
+      "end_date": "2027-04-26",
+      "stops": 0,
+      "flight_minutes": 150,
+      "airline": "easyJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 19.2,
+        "rainy_days": 4,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 15.0,
+          "rainy_days": 10,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 19.2,
+          "rainy_days": 4,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Alicante",
+      "country": "Spain",
+      "airport": "ALC",
+      "lat": 38.3457685,
+      "lon": -0.4909444,
+      "flight_price": 249,
+      "hotel_price": null,
+      "start_date": "2027-04-01",
+      "end_date": "2027-04-16",
+      "stops": 0,
+      "flight_minutes": 165,
+      "airline": "Vueling",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 19.3,
+        "rainy_days": 4,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 19.3,
+          "rainy_days": 4,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Eivissa",
+      "country": "Spain",
+      "airport": "IBZ",
+      "lat": 38.9066099,
+      "lon": 1.4207403,
+      "flight_price": 250,
+      "hotel_price": null,
+      "start_date": "2027-05-10",
+      "end_date": "2027-05-26",
+      "stops": 0,
+      "flight_minutes": 160,
+      "airline": "easyJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 17.1,
+        "rainy_days": 5,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 14.9,
+          "rainy_days": 11,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 17.1,
+          "rainy_days": 5,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Porto",
+      "country": "Portugal",
+      "airport": "OPO",
+      "lat": 41.1579438,
+      "lon": -8.6291053,
+      "flight_price": 256,
+      "hotel_price": null,
+      "start_date": "2027-01-09",
+      "end_date": "2027-01-25",
+      "stops": 0,
+      "flight_minutes": 165,
+      "airline": "Transavia",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 14.4,
+        "rainy_days": 19,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 12.7,
+          "rainy_days": 20,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 14.4,
+          "rainy_days": 19,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Nice",
+      "country": "France",
+      "airport": "NCE",
+      "lat": 43.7101728,
+      "lon": 7.2619532,
+      "flight_price": 256,
+      "hotel_price": null,
+      "start_date": "2027-04-01",
+      "end_date": "2027-04-14",
+      "stops": 0,
+      "flight_minutes": 125,
+      "airline": "easyJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 14.4,
+        "rainy_days": 14,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 12.3,
+          "rainy_days": 8,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 14.4,
+          "rainy_days": 14,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Faro",
+      "country": "Portugal",
+      "airport": "FAO",
+      "lat": 37.0164626,
+      "lon": -7.9351983,
+      "flight_price": 268,
+      "hotel_price": null,
+      "start_date": "2027-05-07",
+      "end_date": "2027-05-22",
+      "stops": 0,
+      "flight_minutes": 190,
+      "airline": "Transavia and easyJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 17.2,
+        "rainy_days": 12,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 15.6,
+          "rainy_days": 18,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 17.2,
+          "rainy_days": 12,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Venice",
+      "country": "Italy",
+      "airport": "VCE",
+      "lat": 45.440379,
+      "lon": 12.3159547,
+      "flight_price": 277,
+      "hotel_price": null,
+      "start_date": "2027-05-07",
+      "end_date": "2027-05-21",
+      "stops": 0,
+      "flight_minutes": 110,
+      "airline": "easyJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 11.1,
+        "rainy_days": 13,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 7.1,
+          "rainy_days": 5,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 11.1,
+          "rainy_days": 13,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Madrid",
+      "country": "Spain",
+      "airport": "MAD",
+      "lat": 40.4167279,
+      "lon": -3.7032905,
+      "flight_price": 294,
+      "hotel_price": null,
+      "start_date": "2027-05-20",
+      "end_date": "2027-06-02",
+      "stops": 0,
+      "flight_minutes": 165,
+      "airline": "Air Europa",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 13.3,
+        "rainy_days": 13,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 9.1,
+          "rainy_days": 16,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 13.3,
+          "rainy_days": 13,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Naples",
+      "country": "Italy",
+      "airport": "NAP",
+      "lat": 40.8517746,
+      "lon": 14.2681244,
+      "flight_price": 316,
+      "hotel_price": null,
+      "start_date": "2027-05-07",
+      "end_date": "2027-05-21",
+      "stops": 0,
+      "flight_minutes": 145,
+      "airline": "easyJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 14.9,
+        "rainy_days": 16,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 14.9,
+          "rainy_days": 16,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Berlin",
+      "country": "Germany",
+      "airport": "BER",
+      "lat": 52.5200066,
+      "lon": 13.404954,
+      "flight_price": 339,
+      "hotel_price": null,
+      "start_date": "2026-12-24",
+      "end_date": "2027-01-06",
+      "stops": 0,
+      "flight_minutes": 75,
+      "airline": "KLM",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 3.6,
+        "rainy_days": 10,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 0.3,
+          "rainy_days": 8,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 3.6,
+          "rainy_days": 10,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Lisbon",
+      "country": "Portugal",
+      "airport": "LIS",
+      "lat": 38.7222524,
+      "lon": -9.1393366,
+      "flight_price": 344,
+      "hotel_price": null,
+      "start_date": "2027-05-10",
+      "end_date": "2027-05-26",
+      "stops": 0,
+      "flight_minutes": 185,
+      "airline": "Transavia",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 16.3,
+        "rainy_days": 16,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 14.6,
+          "rainy_days": 18,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 16.3,
+          "rainy_days": 16,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Menorca",
+      "country": "Spain",
+      "airport": "MAH",
+      "lat": 39.9496287,
+      "lon": 4.1104449,
+      "flight_price": 356,
+      "hotel_price": null,
+      "start_date": "2027-02-04",
+      "end_date": "2027-02-17",
+      "stops": 1,
+      "flight_minutes": 700,
+      "airline": "Vueling",
+      "matched_interest": "outdoors",
+      "weather": {
+        "avg_high_c": 16.4,
+        "rainy_days": 5,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 14.1,
+          "rainy_days": 13,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 16.4,
+          "rainy_days": 5,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Istanbul",
+      "country": "Türkiye",
+      "airport": "SAW",
+      "lat": 41.0082376,
+      "lon": 28.9783589,
+      "flight_price": 370,
+      "hotel_price": null,
+      "start_date": "2027-05-13",
+      "end_date": "2027-05-27",
+      "stops": 0,
+      "flight_minutes": 200,
+      "airline": "Pegasus",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 11.7,
+        "rainy_days": 17,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 10.8,
+          "rainy_days": 17,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 11.7,
+          "rainy_days": 17,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Paris",
+      "country": "France",
+      "airport": "CDG",
+      "lat": 48.8575475,
+      "lon": 2.3513765,
+      "flight_price": 371,
+      "hotel_price": null,
+      "start_date": "2027-04-08",
+      "end_date": "2027-04-21",
+      "stops": 0,
+      "flight_minutes": 75,
+      "airline": "Air France",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 12.0,
+        "rainy_days": 18,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 7.8,
+          "rainy_days": 15,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 12.0,
+          "rainy_days": 18,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Budapest",
+      "country": "Hungary",
+      "airport": "BUD",
+      "lat": 47.497912,
+      "lon": 19.040235,
+      "flight_price": 373,
+      "hotel_price": null,
+      "start_date": "2027-05-13",
+      "end_date": "2027-05-26",
+      "stops": 0,
+      "flight_minutes": 115,
+      "airline": "KLM",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 7.0,
+        "rainy_days": 10,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 0.1,
+          "rainy_days": 13,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 7.0,
+          "rainy_days": 10,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Dubrovnik",
+      "country": "Croatia",
+      "airport": "DBV",
+      "lat": 42.6506606,
+      "lon": 18.0944238,
+      "flight_price": 384,
+      "hotel_price": null,
+      "start_date": "2027-02-27",
+      "end_date": "2027-03-13",
+      "stops": 1,
+      "flight_minutes": 410,
+      "airline": "Vueling",
+      "matched_interest": "outdoors",
+      "weather": {
+        "avg_high_c": 13.7,
+        "rainy_days": 17,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 11.6,
+          "rainy_days": 19,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 13.7,
+          "rainy_days": 17,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Zakynthos",
+      "country": "Greece",
+      "airport": "ZTH",
+      "lat": 37.7870331,
+      "lon": 20.8998759,
+      "flight_price": 394,
+      "hotel_price": null,
+      "start_date": "2027-05-07",
+      "end_date": "2027-05-21",
+      "stops": 0,
+      "flight_minutes": 220,
+      "airline": "Corendon",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 16.2,
+        "rainy_days": 18,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 15.1,
+          "rainy_days": 20,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 16.2,
+          "rainy_days": 18,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Antalya",
+      "country": "Türkiye",
+      "airport": "AYT",
+      "lat": 36.8968908,
+      "lon": 30.7133233,
+      "flight_price": 398,
+      "hotel_price": null,
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-20",
+      "stops": 1,
+      "flight_minutes": 250,
+      "airline": "Corendon and AJet",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 16.4,
+        "rainy_days": 14,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 13.9,
+          "rainy_days": 13,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 16.4,
+          "rainy_days": 14,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Rome",
+      "country": "Italy",
+      "airport": "FCO",
+      "lat": 41.8967068,
+      "lon": 12.4822025,
+      "flight_price": 399,
+      "hotel_price": null,
+      "start_date": "2027-05-29",
+      "end_date": "2027-06-12",
+      "stops": 0,
+      "flight_minutes": 135,
+      "airline": "ITA",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 15.3,
+        "rainy_days": 13,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 12.7,
+          "rainy_days": 14,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 15.3,
+          "rainy_days": 13,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Athens",
+      "country": "Greece",
+      "airport": "ATH",
+      "lat": 37.9838096,
+      "lon": 23.7275388,
+      "flight_price": 400,
+      "hotel_price": null,
+      "start_date": "2027-05-28",
+      "end_date": "2027-06-10",
+      "stops": 1,
+      "flight_minutes": 355,
+      "airline": "Transavia and Air Serbia",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 15.0,
+        "rainy_days": 12,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 13.7,
+          "rainy_days": 9,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 15.0,
+          "rainy_days": 12,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Munich",
+      "country": "Germany",
+      "airport": "MUC",
+      "lat": 48.1351253,
+      "lon": 11.5819806,
+      "flight_price": 403,
+      "hotel_price": null,
+      "start_date": "2026-12-24",
+      "end_date": "2027-01-06",
+      "stops": 0,
+      "flight_minutes": 85,
+      "airline": "KLM",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 7.4,
+        "rainy_days": 15,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 2.8,
+          "rainy_days": 10,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 7.4,
+          "rainy_days": 15,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Bodrum",
+      "country": "Türkiye",
+      "airport": "BJV",
+      "lat": 37.034407,
+      "lon": 27.43054,
+      "flight_price": 403,
+      "hotel_price": null,
+      "start_date": "2026-12-31",
+      "end_date": "2027-01-13",
+      "stops": 1,
+      "flight_minutes": 365,
+      "airline": "AJet",
+      "matched_interest": "outdoors",
+      "weather": {
+        "avg_high_c": 16.0,
+        "rainy_days": 16,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 16.0,
+          "rainy_days": 16,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Donostia / San Sebastián",
+      "country": "Spain",
+      "airport": "EAS",
+      "lat": 43.318237,
+      "lon": -1.9817051,
+      "flight_price": 405,
+      "hotel_price": null,
+      "start_date": "2027-04-05",
+      "end_date": "2027-04-20",
+      "stops": 1,
+      "flight_minutes": 800,
+      "airline": "Vueling",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 16.0,
+        "rainy_days": 17,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 12.3,
+          "rainy_days": 21,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 16.0,
+          "rainy_days": 17,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Zürich",
+      "country": "Switzerland",
+      "airport": "ZRH",
+      "lat": 47.3768866,
+      "lon": 8.541694,
+      "flight_price": 415,
+      "hotel_price": null,
+      "start_date": "2027-05-20",
+      "end_date": "2027-06-02",
+      "stops": 0,
+      "flight_minutes": 85,
+      "airline": "SWISS",
+      "matched_interest": "outdoors",
+      "weather": {
+        "avg_high_c": 8.5,
+        "rainy_days": 12,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 3.0,
+          "rainy_days": 11,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 8.5,
+          "rainy_days": 12,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Kos",
+      "country": "Greece",
+      "airport": "KGS",
+      "lat": 36.8915064,
+      "lon": 27.2877228,
+      "flight_price": 424,
+      "hotel_price": null,
+      "start_date": "2027-05-07",
+      "end_date": "2027-05-20",
+      "stops": 0,
+      "flight_minutes": 210,
+      "airline": "Transavia",
+      "matched_interest": "outdoors",
+      "weather": {
+        "avg_high_c": 16.4,
+        "rainy_days": 13,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 16.0,
+          "rainy_days": 16,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 16.4,
+          "rainy_days": 13,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Mykonos",
+      "country": "Greece",
+      "airport": "JMK",
+      "lat": 37.4414601,
+      "lon": 25.3667218,
+      "flight_price": 450,
+      "hotel_price": null,
+      "start_date": "2027-05-15",
+      "end_date": "2027-05-31",
+      "stops": 0,
+      "flight_minutes": 200,
+      "airline": "Transavia",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 14.8,
+        "rainy_days": 11,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 14.6,
+          "rainy_days": 15,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 14.8,
+          "rainy_days": 11,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Vienna",
+      "country": "Austria",
+      "airport": "VIE",
+      "lat": 48.2080696,
+      "lon": 16.3713095,
+      "flight_price": 460,
+      "hotel_price": null,
+      "start_date": "2027-05-06",
+      "end_date": "2027-05-19",
+      "stops": 0,
+      "flight_minutes": 105,
+      "airline": "KLM",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 6.4,
+        "rainy_days": 12,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 0.4,
+          "rainy_days": 7,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 6.4,
+          "rainy_days": 12,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Santorini",
+      "country": "Greece",
+      "airport": "JTR",
+      "lat": 36.3931562,
+      "lon": 25.4615092,
+      "flight_price": 542,
+      "hotel_price": null,
+      "start_date": "2027-01-21",
+      "end_date": "2027-02-06",
+      "stops": 1,
+      "flight_minutes": 540,
+      "airline": "Aegean",
+      "matched_interest": "outdoors",
+      "weather": {
+        "avg_high_c": 16.5,
+        "rainy_days": 13,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 16.3,
+          "rainy_days": 12,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 16.5,
+          "rainy_days": 13,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Burgas",
+      "country": "Bulgaria",
+      "airport": "BOJ",
+      "lat": 42.5047926,
+      "lon": 27.4626361,
+      "flight_price": 585,
+      "hotel_price": null,
+      "start_date": "2027-05-22",
+      "end_date": "2027-06-05",
+      "stops": 0,
+      "flight_minutes": 195,
+      "airline": "Corendon",
+      "matched_interest": "outdoors",
+      "weather": {
+        "avg_high_c": 10.0,
+        "rainy_days": 18,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 8.9,
+          "rainy_days": 10,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 10.0,
+          "rainy_days": 18,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Biarritz",
+      "country": "France",
+      "airport": "BIQ",
+      "lat": 43.4831519,
+      "lon": -1.558626,
+      "flight_price": 591,
+      "hotel_price": null,
+      "start_date": "2026-12-03",
+      "end_date": "2026-12-16",
+      "stops": 1,
+      "flight_minutes": 240,
+      "airline": "Air France and KLM",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 15.8,
+        "rainy_days": 18,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 12.1,
+          "rainy_days": 22,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 15.8,
+          "rainy_days": 18,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Cephalonia",
+      "country": "Greece",
+      "airport": "EFL",
+      "lat": 38.1731674,
+      "lon": 20.4899695,
+      "flight_price": 666,
+      "hotel_price": null,
+      "start_date": "2027-05-07",
+      "end_date": "2027-05-21",
+      "stops": 0,
+      "flight_minutes": 180,
+      "airline": "Transavia",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 15.9,
+        "rainy_days": 18,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 14.8,
+          "rainy_days": 22,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 15.9,
+          "rainy_days": 18,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Pula",
+      "country": "Croatia",
+      "airport": "PUY",
+      "lat": 44.8741672,
+      "lon": 13.848556,
+      "flight_price": 736,
+      "hotel_price": null,
+      "start_date": "2026-12-03",
+      "end_date": "2026-12-17",
+      "stops": 1,
+      "flight_minutes": 640,
+      "airline": "Croatia",
+      "matched_interest": "outdoors",
+      "weather": {
+        "avg_high_c": 12.9,
+        "rainy_days": 13,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 9.7,
+          "rainy_days": 11,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 12.9,
+          "rainy_days": 13,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Cork",
+      "country": "Ireland",
+      "airport": "ORK",
+      "lat": 51.8985143,
+      "lon": -8.4756035,
+      "flight_price": 828,
+      "hotel_price": null,
+      "start_date": "2026-12-03",
+      "end_date": "2026-12-16",
+      "stops": 0,
+      "flight_minutes": 105,
+      "airline": "KLM",
+      "matched_interest": "beaches",
+      "weather": {
+        "avg_high_c": 10.0,
+        "rainy_days": 21,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 7.3,
+          "rainy_days": 22,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 10.0,
+          "rainy_days": 21,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    },
+    {
+      "name": "Leipzig",
+      "country": "Germany",
+      "airport": "LEJ",
+      "lat": 51.3396955,
+      "lon": 12.3730747,
+      "flight_price": 1158,
+      "hotel_price": null,
+      "start_date": "2026-12-03",
+      "end_date": "2026-12-16",
+      "stops": 1,
+      "flight_minutes": 510,
+      "airline": "Lufthansa and Austrian",
+      "matched_interest": "outdoors",
+      "weather": {
+        "avg_high_c": 5.5,
+        "rainy_days": 12,
+        "days": 28,
+        "based_on_year": 2026,
+        "month": "2027-02"
+      },
+      "weather_by_month": [
+        {
+          "avg_high_c": 1.7,
+          "rainy_days": 10,
+          "days": 31,
+          "based_on_year": 2026,
+          "month": "2027-01"
+        },
+        {
+          "avg_high_c": 5.5,
+          "rainy_days": 12,
+          "days": 28,
+          "based_on_year": 2026,
+          "month": "2027-02"
+        }
+      ],
+      "weather_ok": false,
+      "good_months": []
+    }
+  ],
+  "note": "Flight prices come from Google Explore and are a rough guide. The daily flight search gives exact prices once you pick a place."
+}
