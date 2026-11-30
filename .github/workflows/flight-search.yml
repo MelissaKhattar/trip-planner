@@ -7,11 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "daily, weekly, plan (spends nothing) or discover (destination ideas)"
+        description: "daily, weekly, plan (spends nothing), discover (destination ideas) or calibrate (2 searches)"
         required: true
         default: "daily"
         type: choice
-        options: [daily, weekly, plan, discover]
+        options: [daily, weekly, plan, discover, calibrate]
 
 permissions:
   contents: write

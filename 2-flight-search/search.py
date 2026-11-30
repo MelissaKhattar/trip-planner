@@ -35,10 +35,19 @@ TRAVEL_CLASS = {"economy": 1, "premium_economy": 2, "business": 3, "first": 4}
 # Our brief says "max stops"; SerpApi's stops parameter: 1 nonstop, 2 up to 1 stop, 3 up to 2 stops, 0 any.
 STOPS_PARAM = {0: 1, 1: 2, 2: 3}
 
-# Assumption until checked with a real search: Google Flights prices are the
-# total for all passengers. We store both the raw price and our per person
-# estimate so this can be corrected later without losing data.
-PRICE_IS_TOTAL_FOR_ALL_PASSENGERS = True
+# Whether Google's price covers all passengers or one person. Checked once
+# with "search.py calibrate" (2 searches) and saved in shared/price-basis.json.
+# Until then we assume it's the total. Raw prices are always stored as is.
+PRICE_BASIS_PATH = SHARED / "price-basis.json"
+
+
+def _price_is_total() -> bool:
+    if PRICE_BASIS_PATH.exists():
+        return bool(json.loads(PRICE_BASIS_PATH.read_text(encoding="utf-8")).get("price_is_total", True))
+    return True
+
+
+PRICE_IS_TOTAL_FOR_ALL_PASSENGERS = _price_is_total()
 
 
 # ==== date planning ====
@@ -419,6 +428,51 @@ def write_comparison(brief: dict, records: list[dict]) -> None:
 # ==== main ====
 
 
+def calibrate(brief: dict) -> int:
+    """Search one route with everyone, then with 1 adult, and compare the prices."""
+    pairs = all_date_pairs(brief)
+    cands = [c for c in brief["destination"]["candidates"] if c.get("airports")]
+    pax = brief["travelers"]["adults"] + brief["travelers"].get("children", 0)
+    if not pairs or not cands:
+        print("Need a destination and future dates to calibrate.")
+        return 1
+    if pax < 2:
+        print("Only one traveler, so the price basis doesn't matter.")
+        return 0
+    dep, ret = ideal_pair(brief, pairs)
+    item = round_trip(brief, cands[0], dep, ret, "calibrate")
+    q = serpapi.load_quota()
+    serpapi.load_env_file()
+    serpapi.refresh_account(q)
+    try:
+        everyone = serpapi.search(item["params"], "flights_calibrate", q, fake_name="round_trip")
+        solo_params = {**item["params"], "adults": 1}
+        solo_params.pop("children", None)
+        one = serpapi.search(solo_params, "flights_calibrate", q, fake_name="round_trip")
+    finally:
+        serpapi.save_quota(q)
+
+    def cheapest(data):
+        opts = (data.get("best_flights") or []) + (data.get("other_flights") or [])
+        prices = [o["price"] for o in opts if o.get("price")]
+        return min(prices) if prices else None
+
+    p_all, p_one = cheapest(everyone), cheapest(one)
+    if not p_all or not p_one:
+        print("No prices came back, try again later.")
+        return 1
+    ratio = p_all / p_one
+    is_total = ratio > 1 + (pax - 1) * 0.5  # e.g. 2 people: total if more than 1.5x the solo price
+    PRICE_BASIS_PATH.write_text(json.dumps({
+        "price_is_total": is_total, "checked_at": now_iso(), "route": f"{item['params']['departure_id']} to "
+        f"{item['params']['arrival_id']}, {dep} to {ret}", "price_everyone": p_all, "price_one_adult": p_one,
+        "passengers": pax, "ratio": round(ratio, 2),
+    }, indent=2) + "\n", encoding="utf-8")
+    print(f"Everyone: {p_all}, one adult: {p_one} (ratio {ratio:.2f}). "
+          f"Google prices are {'the TOTAL for all passengers' if is_total else 'PER PERSON'}.")
+    return 0
+
+
 def run(mode: str) -> int:
     brief = load_brief()
     if not brief:
@@ -431,6 +485,9 @@ def run(mode: str) -> int:
     if brief["status"] == "done":
         print("This trip is marked done. Nothing to search.")
         return 0
+
+    if mode == "calibrate":
+        return calibrate(brief)
 
     plan = plan_weekly(brief) if mode == "weekly" else plan_daily(brief)
     if not plan:
@@ -484,7 +541,7 @@ def run(mode: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Search flights for the active trip")
-    parser.add_argument("mode", choices=["daily", "weekly", "plan"])
+    parser.add_argument("mode", choices=["daily", "weekly", "plan", "calibrate"])
     args = parser.parse_args(argv)
     return run(args.mode)
 
