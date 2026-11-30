@@ -4,7 +4,7 @@
   "trip_name": "Next trip",
   "status": "planning",
   "created_at": "2026-11-30T17:31:42+00:00",
-  "updated_at": "2026-11-30T17:38:16+00:00",
+  "updated_at": "2026-11-30T17:43:04+00:00",
   "travelers": {
     "adults": 2,
     "children": 0
@@ -14,7 +14,24 @@
     "nearby_airports": []
   },
   "destination": {
-    "candidates": [],
+    "candidates": [
+      {
+        "name": "Fuerteventura",
+        "airports": [
+          "FUE"
+        ],
+        "suggested": true,
+        "why": "matches 'we want a warm winter getaway, preferabely next to the beach but not necessarily beach food adventure relaxing nature warm, sunny', about 22.2C"
+      },
+      {
+        "name": "Las Palmas de Gran Canaria",
+        "airports": [
+          "LPA"
+        ],
+        "suggested": true,
+        "why": "matches 'we want a warm winter getaway, preferabely next to the beach but not necessarily beach food adventure relaxing nature warm, sunny', about 21.0C"
+      }
+    ],
     "help_choosing": true
   },
   "vibe": [
