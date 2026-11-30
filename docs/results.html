@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trip Results</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1d2a33; --muted: #5d6b75; --line: #e1ddd3;
+    --accent: #0f766e; --soft: #e6f2f0; --low: #15803d; --lowbg: #dcfce7; --typ: #a16207; --typbg: #fef3c7;
+    --high: #b91c1c; --highbg: #fee2e2; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12181c; --card: #1a2227; --ink: #e8eef1; --muted: #9aa8b1; --line: #2a353c;
+      --accent: #2dd4bf; --soft: #173330; --low: #4ade80; --lowbg: #12321f; --typ: #fbbf24; --typbg: #3a2e10;
+      --high: #f87171; --highbg: #3b1616;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+  nav { display: flex; gap: 16px; margin-bottom: 8px; font-size: .95rem; }
+  nav a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  h1 { font-size: 1.7rem; margin: 4px 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 16px; }
+  .card h2 { font-size: 1.1rem; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card h2 small { color: var(--muted); font-weight: 400; font-size: .8rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .run { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .95rem; }
+  .run:first-of-type { border-top: 0; }
+  .run a { color: var(--ink); text-decoration: none; flex: 1; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--muted); }
+  .dot.live { background: var(--accent); animation: pulse 1.2s infinite; }
+  .dot.ok { background: var(--low); } .dot.fail { background: var(--high); }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .flight { border-top: 1px solid var(--line); padding: 12px 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+  .flight:first-of-type { border-top: 0; }
+  .flight .where { font-weight: 600; }
+  .flight .price { font-size: 1.3rem; font-weight: 700; text-align: right; }
+  .flight .meta { color: var(--muted); font-size: .85rem; }
+  .badge { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: .8rem; font-weight: 600; }
+  .badge.low { color: var(--low); background: var(--lowbg); }
+  .badge.typical { color: var(--typ); background: var(--typbg); }
+  .badge.high { color: var(--high); background: var(--highbg); }
+  .badge.sug { color: var(--accent); background: var(--soft); }
+  svg.spark { width: 120px; height: 32px; display: block; margin-left: auto; }
+  svg.spark path { fill: none; stroke: var(--accent); stroke-width: 2; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; border-top: 0; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.nomatch td { color: var(--muted); }
+  .bar { height: 10px; background: var(--soft); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+  .bar > div { height: 100%; background: var(--accent); }
+  .empty { color: var(--muted); font-style: italic; }
+  .tablewrap { overflow-x: auto; }
+  @media (max-width: 520px) { .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">Trip form</a><a href="results.html">Results</a></nav>
+  <h1 id="title">Trip results</h1>
+  <p class="sub" id="subtitle">Loading...</p>
+
+  <div class="card">
+    <h2>What's running <small id="refreshed"></small></h2>
+    <div id="runs" class="muted">Checking GitHub...</div>
+  </div>
+
+  <div class="card">
+    <h2>Flight prices <small>cheapest that fits your deal breakers</small></h2>
+    <div id="flights"><p class="empty">No flight checks yet.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Destination ideas <small id="ideas_meta"></small></h2>
+    <div id="ideas"><p class="empty">No ideas yet. Tick "Also suggest places" in the form.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Searches this month</h2>
+    <div id="quota" class="muted">Loading...</div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const OWNER = "MelissaKhattar", REPO = "trip-planner", BRANCH = "main";
+  const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/shared/`;
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const money = (n, cur) => n == null ? "?" : `${Math.round(n).toLocaleString()} ${cur || ""}`.trim();
+  const ago = (iso) => {
+    const s = (Date.now() - new Date(iso)) / 1000;
+    if (s < 90) return "just now";
+    if (s < 3600) return `${Math.round(s / 60)} min ago`;
+    if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+    return `${Math.round(s / 86400)} days ago`;
+  };
+  const fmtDate = (d) => d ? new Date(d + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+
+  async function getJSON(name) {
+    try { const r = await fetch(RAW + name + "?t=" + Date.now(), { cache: "no-store" }); return r.ok ? r.json() : null; }
+    catch { return null; }
+  }
+  async function getLines(name) {
+    try {
+      const r = await fetch(RAW + name + "?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return [];
+      return (await r.text()).split("\n").filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+    } catch { return []; }
+  }
+
+  function spark(values) {
+    if (values.length < 2) return "";
+    const w = 120, h = 32, min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
+    const pts = values.map((v, i) => `${(i / (values.length - 1)) * (w - 4) + 2},${h - 3 - ((v - min) / span) * (h - 6)}`);
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M${pts.join(" L")}"/></svg>`;
+  }
+
+  async function loadRuns() {
+    try {
+      const r = await fetch(`${API}/actions/runs?per_page=5`, { cache: "no-store" });
+      if (!r.ok) throw new Error();
+      const runs = (await r.json()).workflow_runs.filter(x => x.name !== "pages build and deployment").slice(0, 4);
+      if (!runs.length) { $("runs").innerHTML = '<p class="empty">No runs yet.</p>'; return false; }
+      $("runs").innerHTML = runs.map(x => {
+        const live = x.status !== "completed";
+        const cls = live ? "live" : (x.conclusion === "success" ? "ok" : "fail");
+        const state = live ? "running now" : (x.conclusion === "success" ? "finished" : "had a problem");
+        return `<div class="run"><span class="dot ${cls}"></span>
+          <a href="${x.html_url}" target="_blank" rel="noopener"><b>${esc(x.name)}</b> ${state}</a>
+          <span class="muted">${ago(x.run_started_at || x.created_at)}</span></div>`;
+      }).join("");
+      return runs.some(x => x.status !== "completed");
+    } catch {
+      $("runs").innerHTML = '<p class="empty">Couldn\'t reach GitHub just now.</p>';
+      return false;
+    }
+  }
+
+  async function loadData() {
+    const brief = await getJSON("trip-brief.json");
+    if (!brief) { $("subtitle").textContent = "No trip yet. Fill in the trip form first."; return; }
+    const cur = brief.budget?.currency || "EUR";
+    const pax = (brief.travelers?.adults || 1) + (brief.travelers?.children || 0);
+    const d = brief.dates || {};
+    const when = d.flexibility === "month"
+      ? (d.months?.length ? d.months : [d.month]).filter(Boolean).map(m => new Date(m + "-01T00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" })).join(", ")
+      : `${fmtDate(d.depart)} to ${fmtDate(d.return)}`;
+    $("title").textContent = brief.trip_name || "Our trip";
+    $("subtitle").textContent = `${when} · ${brief.trip_length_nights?.min} to ${brief.trip_length_nights?.max} nights · from ${[brief.origin?.home_airport, ...(brief.origin?.nearby_airports || [])].join(", ")} · flight budget ${money(brief.budget?.flights, cur)}`;
+
+    // flights
+    const log = await getLines(`price-log/${brief.trip_id}.jsonl`);
+    const rts = log.filter(r => r.kind === "round_trip" && r.lowest_price);
+    const target = brief.alerts?.target_price_per_person;
+    if (rts.length) {
+      const byDest = {};
+      rts.forEach(r => (byDest[r.destination] ||= []).push(r));
+      const cands = brief.destination?.candidates || [];
+      const rows = Object.entries(byDest).map(([dest, recs]) => {
+        recs.sort((a, b) => a.checked_at.localeCompare(b.checked_at));
+        const latestDay = recs[recs.length - 1].checked_at.slice(0, 10);
+        const today = recs.filter(r => r.checked_at.slice(0, 10) === latestDay);
+        const best = today.reduce((a, b) => (b.lowest_price < a.lowest_price ? b : a));
+        const daily = {};
+        recs.forEach(r => { const k = r.checked_at.slice(0, 10); daily[k] = Math.min(daily[k] ?? Infinity, r.lowest_price); });
+        const g = best.google || {};
+        const level = (g.price_level || "").toLowerCase();
+        const pp = best.lowest_price_per_person ?? Math.round(best.lowest_price / pax);
+        const top = (best.top || [])[0] || {};
+        const sug = cands.find(c => c.name === dest)?.suggested;
+        const hitsTarget = target && pp <= target;
+        return { pp, html: `<div class="flight">
+          <div><div class="where">${esc(dest)} ${sug ? '<span class="badge sug">suggested</span>' : ""}
+            ${level ? `<span class="badge ${esc(level)}">Google: ${esc(level)}</span>` : ""}
+            ${hitsTarget ? '<span class="badge low">below your target</span>' : ""}</div>
+            <div class="meta">${fmtDate(best.depart)} to ${fmtDate(best.return)} · ${esc((top.airlines || []).join(", "))}
+              ${top.stops === 0 ? "direct" : top.stops ? top.stops + " stop" + (top.stops > 1 ? "s" : "") : ""}
+              · ${esc(top.from || "")} → ${esc(top.to || "")}</div>
+            <div class="meta">${g.typical_price_range ? `Usual for this route: ${money(g.typical_price_range[0], cur)} to ${money(g.typical_price_range[1], cur)} total · ` : ""}checked ${ago(best.checked_at)} · ${Object.keys(daily).length} day${Object.keys(daily).length === 1 ? "" : "s"} of history</div></div>
+          <div><div class="price">${money(pp, cur)}</div><div class="meta" style="text-align:right">per person · ${money(best.lowest_price, cur)} total</div>${spark(Object.values(daily))}</div>
+        </div>` };
+      }).sort((a, b) => a.pp - b.pp);
+      $("flights").innerHTML = rows.map(r => r.html).join("") +
+        `<p class="muted" style="margin:10px 0 0">Your own price history builds up daily. Until there are a few weeks of it, Google's verdict is the best guide.${target ? "" : " Add a target price in the form to get alerts."}</p>`;
+    }
+
+    // ideas
+    const ideas = await getJSON("destination-ideas.json");
+    if (ideas && ideas.trip_id === brief.trip_id && ideas.ideas?.length) {
+      const tracked = new Set((brief.destination?.candidates || []).map(c => c.name));
+      $("ideas_meta").textContent = `${ideas.weather_rule} · ${ago(ideas.created_at)}`;
+      const list = ideas.ideas.slice(0, 12);
+      $("ideas").innerHTML = (ideas.warnings || []).map(w => `<p class="muted">${esc(w)}</p>`).join("") +
+        `<div class="tablewrap"><table><thead><tr><th>Place</th><th class="num">Flights</th><th class="num">Hotel/night</th><th class="num">Avg high</th><th class="num hide-sm">Rainy days</th></tr></thead><tbody>` +
+        list.map(i => {
+          const w = i.weather;
+          return `<tr class="${i.weather_ok === false ? "nomatch" : ""}">
+            <td><b>${esc(i.name)}</b>${tracked.has(i.name) ? ' <span class="badge sug">tracking</span>' : ""}<br><span class="muted">${esc(i.country)} · ${esc(i.airport)}${w?.month && (ideas.months || []).length > 1 ? " · best in " + esc(w.month) : ""}</span></td>
+            <td class="num">${i.flight_price ? money(i.flight_price, ideas.currency) : "?"}</td>
+            <td class="num">${i.hotel_price ? money(i.hotel_price, ideas.currency) : "?"}</td>
+            <td class="num">${w ? w.avg_high_c + "°C" : "?"}</td>
+            <td class="num hide-sm">${w ? w.rainy_days : "?"}</td></tr>`;
+        }).join("") + `</tbody></table></div>
+        <p class="muted" style="margin:10px 0 0">Prices here are Google's rough estimates. Greyed out places don't match your weather wish. ${esc(ideas.note || "")}</p>`;
+    }
+
+    // quota
+    const q = await getJSON("quota.json");
+    if (q) {
+      const used = Math.max(Object.values(q.used || {}).reduce((a, b) => a + b, 0), q.account?.this_month_usage || 0);
+      const parts = Object.entries(q.used || {}).map(([k, v]) => `${k.replace("flights_", "flights ")}: ${v}`).join(" · ");
+      $("quota").innerHTML = `<b>${used}</b> of 250 used (we stop at 230)<div class="bar"><div style="width:${Math.min(100, used / 2.5)}%"></div></div>${esc(parts)}`;
+    } else {
+      $("quota").textContent = "No searches used yet this month.";
+    }
+  }
+
+  async function refresh() {
+    const running = await loadRuns();
+    await loadData();
+    $("refreshed").textContent = "updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    // Check more often while something is running. GitHub allows 60 checks an hour.
+    setTimeout(refresh, running ? 30000 : 120000);
+  }
+  refresh();
+})();
+</script>
+</body>
+</html>
