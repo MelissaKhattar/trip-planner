@@ -1,0 +1,26 @@
+{
+  "kind": "picks",
+  "track": [
+    {
+      "name": "Fuerteventura",
+      "airports": [
+        "FUE"
+      ]
+    },
+    {
+      "name": "Sal",
+      "airports": [
+        "SID"
+      ]
+    },
+    {
+      "name": "Cairo",
+      "airports": [
+        "CAI"
+      ]
+    }
+  ],
+  "untrack": [
+    "Las Palmas de Gran Canaria"
+  ]
+}
