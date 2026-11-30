@@ -71,7 +71,7 @@
   </div>
 
   <div class="card">
-    <h2>Flight prices <small>cheapest that fits your deal breakers</small></h2>
+    <h2>Flight prices <small>cheapest round trip that fits your deal breakers</small></h2>
     <div id="flights"><p class="empty">No flight checks yet.</p></div>
   </div>
 
@@ -198,17 +198,18 @@
       $("ideas_meta").textContent = `${ideas.weather_rule} · ${ago(ideas.created_at)}`;
       const list = ideas.ideas.slice(0, 12);
       $("ideas").innerHTML = (ideas.warnings || []).map(w => `<p class="muted">${esc(w)}</p>`).join("") +
-        `<div class="tablewrap"><table><thead><tr><th>Place</th><th class="num">Flights</th><th class="num">Hotel/night</th><th class="num">Avg high</th><th class="num hide-sm">Rainy days</th></tr></thead><tbody>` +
+        `<div class="tablewrap"><table><thead><tr><th>Place</th><th class="num">Flights, all of you</th><th class="num">Per person</th><th class="num hide-sm">Hotel/night</th><th class="num">Avg high</th><th class="num hide-sm">Rainy days</th></tr></thead><tbody>` +
         list.map(i => {
           const w = i.weather;
           return `<tr class="${i.weather_ok === false ? "nomatch" : ""}">
             <td><b>${esc(i.name)}</b>${tracked.has(i.name) ? ' <span class="badge sug">tracking</span>' : ""}<br><span class="muted">${esc(i.country)} · ${esc(i.airport)}${w?.month && (ideas.months || []).length > 1 ? " · best in " + esc(w.month) : ""}</span></td>
             <td class="num">${i.flight_price ? money(i.flight_price, ideas.currency) : "?"}</td>
-            <td class="num">${i.hotel_price ? money(i.hotel_price, ideas.currency) : "?"}</td>
+            <td class="num">${i.flight_price ? money(i.flight_price / pax, ideas.currency) : "?"}</td>
+            <td class="num hide-sm">${i.hotel_price ? money(i.hotel_price, ideas.currency) : "?"}</td>
             <td class="num">${w ? w.avg_high_c + "°C" : "?"}</td>
             <td class="num hide-sm">${w ? w.rainy_days : "?"}</td></tr>`;
         }).join("") + `</tbody></table></div>
-        <p class="muted" style="margin:10px 0 0">Prices here are Google's rough estimates. Greyed out places don't match your weather wish. ${esc(ideas.note || "")}</p>`;
+        <p class="muted" style="margin:10px 0 0">Flight prices are Google's rough round trip estimates, total for all ${pax} travelers (checked), split per person next to it. Greyed out places don't match your weather wish. ${esc(ideas.note || "")}</p>`;
     }
 
     // quota

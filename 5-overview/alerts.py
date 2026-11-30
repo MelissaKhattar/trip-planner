@@ -261,7 +261,7 @@ def send_summary(preview: bool = False) -> int:
             tracked = {c["name"] for c in brief["destination"]["candidates"]}
             more = [i for i in ideas.get("ideas", []) if i.get("weather_ok") is not False and i["name"] not in tracked][:4]
             if more:
-                text += "\n\n<b>Other ideas</b> (rough prices)\n" + "\n".join(
+                text += "\n\n<b>Other ideas</b> (rough flight prices, total for everyone)\n" + "\n".join(
                     f"• {telegram.esc(i['name'])}: ~{i.get('flight_price', '?')} {cur}"
                     + (f", {i['weather']['avg_high_c']}°C" if i.get("weather") else "") for i in more)
     text += f"\n\n<a href=\"{telegram.RESULTS_URL}\">Results page</a> · <a href=\"{telegram.FORM_URL}\">Trip form</a>"
