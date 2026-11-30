@@ -22,7 +22,7 @@ from common.serpapi import load_env_file  # noqa: E402
 def main() -> int:
     load_env_file()
     try:
-        res = telegram.api("getUpdates", {"allowed_updates": json.dumps(["message", "my_chat_member"])})
+        res = telegram.api("getUpdates")
         me = telegram.api("getMe")
     except RuntimeError as e:
         print(f"Problem: {e}")

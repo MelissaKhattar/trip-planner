@@ -380,15 +380,54 @@ def add_suggestions(brief: dict, result: dict, count: int = AUTO_PICKS) -> list[
     return picks
 
 
+EXPLORE_BASIS_PATH = SHARED / "explore-basis.json"
+
+
+def calibrate(brief: dict, today: date | None = None) -> int:
+    """Run the same Explore search for everyone and for 1 adult, and compare prices (2 searches)."""
+    today = today or date.today()
+    text = wish_text(brief)
+    code, name, area, _ = search_targets(brief, text, temperature_rule(text))[0]
+    params, _ = explore_params(brief, code, today, area)
+    pax = brief["travelers"]["adults"] + brief["travelers"].get("children", 0)
+    q = serpapi.load_quota()
+    serpapi.load_env_file()
+    try:
+        everyone = parse_destinations(serpapi.search(params, "discover", q, fake_name=f"explore_{name}"))
+        solo = {**params, "adults": 1}
+        solo.pop("children", None)
+        one = parse_destinations(serpapi.search(solo, "discover", q, fake_name=f"explore_{name}"))
+    finally:
+        serpapi.save_quota(q)
+    one_by_airport = {d["airport"]: d for d in one if d.get("flight_price")}
+    ratios = [d["flight_price"] / one_by_airport[d["airport"]]["flight_price"]
+              for d in everyone if d.get("flight_price") and d["airport"] in one_by_airport]
+    if not ratios:
+        print("No matching places to compare.")
+        return 1
+    ratios.sort()
+    median = ratios[len(ratios) // 2]
+    is_total = median > 1 + (pax - 1) * 0.5
+    EXPLORE_BASIS_PATH.write_text(json.dumps({
+        "price_is_total": is_total, "median_ratio": round(median, 2), "compared": len(ratios),
+        "passengers": pax, "checked_at": now_iso(),
+    }, indent=2) + "\n", encoding="utf-8")
+    print(f"Compared {len(ratios)} places, median ratio {median:.2f}: Explore prices are "
+          f"{'the TOTAL for all passengers' if is_total else 'PER PERSON'}.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Suggest destinations that fit your wish")
-    parser.add_argument("action", nargs="?", default="pick", choices=["pick", "list", "auto"])
+    parser.add_argument("action", nargs="?", default="pick", choices=["pick", "list", "auto", "calibrate"])
     args = parser.parse_args(argv)
 
     brief = load_brief()
     if not brief:
         print("No trip brief yet. Run 1-trip-planner/planner.py first.")
         return 1
+    if args.action == "calibrate":
+        return calibrate(brief)
     try:
         result = discover(brief)
     except serpapi.SerpApiError as e:

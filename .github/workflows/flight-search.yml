@@ -11,7 +11,7 @@ on:
         required: true
         default: "daily"
         type: choice
-        options: [daily, weekly, plan, discover, calibrate, telegram-setup]
+        options: [daily, weekly, plan, discover, calibrate, calibrate-ideas, telegram-setup]
 
 permissions:
   contents: write
@@ -64,6 +64,8 @@ jobs:
         run: |
           if [ "${{ inputs.mode }}" = "discover" ]; then
             python 1-trip-planner/discover.py list
+          elif [ "${{ inputs.mode }}" = "calibrate-ideas" ]; then
+            python 1-trip-planner/discover.py calibrate
           elif [ "${{ inputs.mode }}" = "telegram-setup" ]; then
             python 5-overview/telegram_setup.py
             python 5-overview/alerts.py summary
