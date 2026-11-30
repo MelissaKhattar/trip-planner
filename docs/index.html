@@ -149,6 +149,7 @@
       <label>Places we already have in mind <span class="hint">optional. Airport codes help, like LIS or FAO</span></label>
       <div id="dests"></div>
       <div class="field"><button type="button" class="btn ghost" id="add_dest">+ Add a place</button></div>
+      <p class="hint" id="places_hint"></p>
     </div>
 
     <div class="card">
@@ -268,7 +269,17 @@
     row.querySelector("button").onclick = () => row.remove();
     $("dests").appendChild(row);
   }
+  function syncPlacesHint() {
+    const own = [...document.querySelectorAll("#dests .d-name")].filter(i => i.value.trim()).length;
+    const total = own + ($("help_choosing").checked ? 2 : 0);
+    $("places_hint").textContent = total > 4
+      ? `Heads up: that's ${total} places to track, so each gets fewer checks from the shared monthly search budget.`
+      : "";
+  }
   $("add_dest").onclick = () => addDest();
+  $("dests").addEventListener("input", syncPlacesHint);
+  $("dests").addEventListener("click", () => setTimeout(syncPlacesHint));
+  $("help_choosing").addEventListener("change", syncPlacesHint);
 
   // month chips: the next 12 months
   const MONTHS = (() => {
