@@ -63,8 +63,8 @@ def temperature_rule(text: str) -> dict:
     """What 'hot' or 'cold' means in degrees (average daily high)."""
     if any(w in text for w in ("very hot", "really hot", "tropical", "scorching")):
         return {"min_high": 28, "label": "very hot (average high 28C or more)"}
-    if any(w in text.split() for w in HOT_WORDS) or "hot" in text or "warm" in text:
-        hot = "hot" in text or "sun" in text
+    if any(w in text for w in HOT_WORDS):
+        hot = any(w in text.split() or w + "," in text for w in ("hot", "heat"))
         return {"min_high": 25 if hot else 21, "label": f"{'hot' if hot else 'warm'} (average high {25 if hot else 21}C or more)"}
     if any(w in text for w in COLD_WORDS):
         return {"max_high": 8, "label": "cold (average high 8C or less)"}
@@ -87,7 +87,29 @@ def travel_duration(brief: dict) -> int:
     return 1 if n <= 4 else (2 if n <= 9 else 3)
 
 
-def explore_params(brief: dict, interest: str, today: date) -> tuple[dict, str | None]:
+# Wider areas to search when you want warmth in the northern winter, because
+# Google's default list from Europe is mostly European cities. Freebase ids.
+WARM_WINTER_AREAS = [
+    ("/m/06mkj", "Spain (incl. Canary Islands)"),
+    ("/m/0dg3n1", "Africa"),
+    ("/m/04wsz", "Middle East"),
+    ("/m/0261m", "Caribbean"),
+]
+WINTER_MONTHS = {11, 12, 1, 2, 3}
+MAX_DISCOVER_SEARCHES = 4
+
+
+def search_targets(brief: dict, text: str, rule: dict) -> list[tuple[str, str, str | None, str]]:
+    """(interest code, interest name, area id, area name) for each Explore search to run."""
+    interests = pick_interests(text)
+    months = {m for _, m in trip_month_list(brief)}
+    if rule.get("min_high") and months <= WINTER_MONTHS:
+        code, name = interests[0]
+        return [(code, name, area, area_name) for area, area_name in WARM_WINTER_AREAS][:MAX_DISCOVER_SEARCHES]
+    return [(code, name, None, "anywhere") for code, name in interests][:MAX_DISCOVER_SEARCHES]
+
+
+def explore_params(brief: dict, interest: str, today: date, area: str | None = None) -> tuple[dict, str | None]:
     months = trip_month_list(brief)
     y, m = months[0]
     ahead = max(months_ahead(yy, mm, today) for yy, mm in months)
@@ -115,6 +137,8 @@ def explore_params(brief: dict, interest: str, today: date) -> tuple[dict, str |
         p["children"] = brief["travelers"]["children"]
     if interest != "0":
         p["interest"] = interest
+    if area:
+        p["arrival_area_id"] = area
     max_stops = brief["flights"].get("max_stops")
     if max_stops is not None:
         p["stops"] = {0: 1, 1: 2, 2: 3}.get(max_stops, 0)
@@ -167,13 +191,17 @@ def usual_weather(lat: float, lon: float, year: int, month: int, fake_dir: str |
             "daily": "temperature_2m_max,precipitation_sum", "timezone": "auto",
         }
         url = WEATHER_URL + "?" + urllib.parse.urlencode(params)
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "trip-planner/1.0"}),
-                                        timeout=30) as r:
-                data = json.loads(r.read().decode("utf-8"))
-        except Exception as e:  # weather is a nice to have, never fatal
-            print(f"  (weather lookup failed: {e})")
-            return None
+        data = None
+        for attempt in range(2):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "trip-planner/1.0"})
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    data = json.loads(r.read().decode("utf-8"))
+                break
+            except Exception as e:  # weather is a nice to have, never fatal
+                if attempt == 1:
+                    print(f"  (weather lookup failed: {e})")
+                    return None
     daily = data.get("daily") or {}
     highs = [t for t in daily.get("temperature_2m_max", []) if t is not None]
     rain = [p for p in daily.get("precipitation_sum", []) if p is not None]
@@ -212,15 +240,15 @@ def discover(brief: dict, today: date | None = None) -> dict:
     today = today or date.today()
     text = wish_text(brief)
     rule = temperature_rule(text)
-    interests = pick_interests(text)
+    targets = search_targets(brief, text, rule)
     q = serpapi.load_quota()
     serpapi.load_env_file()
     serpapi.refresh_account(q)
 
     ideas: dict[str, dict] = {}
     warnings = []
-    for code, name in interests:
-        params, warning = explore_params(brief, code, today)
+    for code, name, area, area_name in targets:
+        params, warning = explore_params(brief, code, today, area)
         if warning and warning not in warnings:
             warnings.append(warning)
         try:
@@ -228,16 +256,21 @@ def discover(brief: dict, today: date | None = None) -> dict:
         except serpapi.BudgetExceeded as e:
             warnings.append(str(e))
             break
+        except serpapi.SerpApiError as e:
+            warnings.append(f"Search for {name} in {area_name} failed: {e}")
+            continue
         finally:
             serpapi.save_quota(q)
         for d in parse_destinations(data):
             if d["airport"] and d["airport"] not in ideas:
                 d["matched_interest"] = name
+                d["area"] = area_name
                 ideas[d["airport"]] = d
 
     months = trip_month_list(brief)
     fake = os.environ.get("SERPAPI_FAKE_DIR")
-    for d in ideas.values():
+    # Weather for the 30 cheapest places is plenty, and keeps the run quick.
+    for d in sorted(ideas.values(), key=lambda i: i.get("flight_price") or 10**9)[:30]:
         # Check the usual weather in each of your months and keep the best match.
         by_month = []
         for y, m in months:
@@ -259,7 +292,8 @@ def discover(brief: dict, today: date | None = None) -> dict:
         "trip_id": brief.get("trip_id"),
         "created_at": now_iso(),
         "wish": text.strip(),
-        "searched_for": [n for _, n in interests],
+        "searched_for": sorted({t[1] for t in targets}),
+        "areas": [t[3] for t in targets],
         "weather_rule": rule["label"],
         "months": [f"{y}-{m:02d}" for y, m in months],
         "currency": brief["budget"]["currency"],
@@ -275,7 +309,8 @@ def discover(brief: dict, today: date | None = None) -> dict:
 
 def print_ideas(result: dict, limit: int = SHOW) -> None:
     print(f"\nIdeas for: {result['wish'] or 'anything'}")
-    print(f"Google category: {', '.join(result['searched_for'])}. Weather: {result['weather_rule']}.")
+    print(f"Google category: {', '.join(result['searched_for'])} in {', '.join(result.get('areas', ['anywhere']))}. "
+          f"Weather: {result['weather_rule']}.")
     for w in result["warnings"]:
         print(f"Note: {w}")
     cur = result["currency"]
@@ -332,6 +367,15 @@ def add_suggestions(brief: dict, result: dict, count: int = AUTO_PICKS) -> list[
         picks.append({"name": d["name"], "airports": [d["airport"]], "suggested": True,
                       "why": f"matches '{result['wish'] or 'your mood'}'"
                              + (f", about {d['weather']['avg_high_c']}C" if d.get("weather") else "")})
+    if not picks:
+        # Nothing fully matched the weather: offer the warmest (or coolest) places instead, and say so.
+        rule_min = "above" if "min_high" in result.get("weather_rule", "") or "or more" in result.get("weather_rule", "") else None
+        with_w = [d for d in result["ideas"] if d.get("weather") and d["name"].lower() not in own_names
+                  and d["airport"] not in own_airports]
+        with_w.sort(key=lambda d: -d["weather"]["avg_high_c"] if rule_min else d["weather"]["avg_high_c"])
+        for d in with_w[:count]:
+            picks.append({"name": d["name"], "airports": [d["airport"]], "suggested": True,
+                          "why": f"closest to your weather wish, about {d['weather']['avg_high_c']}C"})
     brief["destination"]["candidates"] = own + picks
     return picks
 
