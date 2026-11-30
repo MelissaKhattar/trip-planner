@@ -51,7 +51,7 @@ jobs:
       - name: Send alerts
         if: always() && github.event_name == 'schedule'
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_TOKEN || secrets.TELEGRAM_SECRET || secrets.TELEGRAM_BOT_SECRET || secrets.TELEGRAM_BOT || secrets.TELEGRAM_API_TOKEN || secrets.BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 5-overview/alerts.py
 
@@ -59,7 +59,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SERPAPI_SECRET }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_TOKEN || secrets.TELEGRAM_SECRET || secrets.TELEGRAM_BOT_SECRET || secrets.TELEGRAM_BOT || secrets.TELEGRAM_API_TOKEN || secrets.BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ "${{ inputs.mode }}" = "discover" ]; then

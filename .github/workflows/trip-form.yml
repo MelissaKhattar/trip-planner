@@ -46,7 +46,7 @@ jobs:
 
       - name: Tell the Telegram group
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_TOKEN || secrets.TELEGRAM_SECRET || secrets.TELEGRAM_BOT_SECRET || secrets.TELEGRAM_BOT || secrets.TELEGRAM_API_TOKEN || secrets.BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ "${{ steps.brief.outputs.help_choosing }}" = "yes" ]; then python 5-overview/alerts.py ideas; fi
