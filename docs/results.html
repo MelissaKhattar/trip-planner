@@ -66,7 +66,7 @@
   .savebar button { border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer;
                     background: var(--accent); color: var(--card); }
   .saved { display: none; } .saved.show { display: block; }
-  @media (max-width: 520px) { .hide-sm { display: none; } }
+  @media (max-width: 520px) { .hide-sm { display: none; } table { font-size: .85rem; } th, td { padding: 8px 4px; } }
 </style>
 </head>
 <body>
@@ -117,6 +117,7 @@
     if (s < 86400) return `${Math.round(s / 3600)} h ago`;
     return `${Math.round(s / 86400)} days ago`;
   };
+  const dur = (m) => m ? `${Math.floor(m / 60)}h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}` : "";
   const fmtDate = (d) => d ? new Date(d + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
 
   async function getJSON(name) {
@@ -198,6 +199,7 @@
             ${hitsTarget ? '<span class="badge low">below your target</span>' : ""}</div>
             <div class="meta">${fmtDate(best.depart)} to ${fmtDate(best.return)} · ${esc((top.airlines || []).join(", "))}
               ${top.stops === 0 ? "direct" : top.stops ? top.stops + " stop" + (top.stops > 1 ? "s" : "") : ""}
+              ${top.total_minutes ? "· " + dur(top.total_minutes) + " outbound" : ""}
               · ${esc(top.from || "")} → ${esc(top.to || "")}</div>
             <div class="meta">${g.typical_price_range ? `Usual for this route: ${money(g.typical_price_range[0], cur)} to ${money(g.typical_price_range[1], cur)} total · ` : ""}checked ${ago(best.checked_at)} · ${Object.keys(daily).length} day${Object.keys(daily).length === 1 ? "" : "s"} of history</div></div>
           <div><div class="price">${money(pp, cur)}</div><div class="meta" style="text-align:right">per person · ${money(best.lowest_price, cur)} total</div>${spark(Object.values(daily))}</div>
@@ -217,16 +219,17 @@
       const list = ideas.ideas.slice(0, 12);
       $("ideas").innerHTML = (ideas.warnings || []).map(w => `<p class="muted">${esc(w)}</p>`).join("") +
         `<p class="muted" style="margin:0 0 6px">Tick the places you like and press <b>Save picks</b>. We'll track only those and search them in depth.</p>` +
-        `<div class="tablewrap"><table><thead><tr><th></th><th>Place</th><th class="num">Flights, all of you</th><th class="num">Per person</th><th class="num hide-sm">Hotel/night</th><th class="num">Avg high</th><th class="num hide-sm">Rainy days</th></tr></thead><tbody>` +
+        `<div class="tablewrap"><table><thead><tr><th></th><th>Place</th><th class="num hide-sm">Flights, all of you</th><th class="num">Per person</th><th class="num">Flight time</th><th class="num hide-sm">Hotel/night</th><th class="num">High</th><th class="num hide-sm">Rainy days</th></tr></thead><tbody>` +
         list.map(i => {
           const w = i.weather;
           return `<tr class="${i.weather_ok === false ? "nomatch" : ""}">
             <td class="pick"><input type="checkbox" data-name="${esc(i.name)}" data-airport="${esc(i.airport)}" ${tracked.has(i.name) ? "checked" : ""} aria-label="Track ${esc(i.name)}"></td>
-            <td><b>${esc(i.name)}</b>${tracked.has(i.name) ? ' <span class="badge sug">tracking</span>' : ""}<br><span class="muted">${esc(i.country)} · ${esc(i.airport)}${w?.month && (ideas.months || []).length > 1 ? " · best in " + esc(w.month) : ""}</span></td>
-            <td class="num">${i.flight_price ? money(i.flight_price, ideas.currency) : "?"}</td>
+            <td><b>${esc(i.name)}</b>${tracked.has(i.name) ? ' <span class="badge sug">tracking</span>' : ""}<br><span class="muted">${esc(i.country)} · ${esc(i.airport)}${w?.month && (ideas.months || []).length > 1 ? " · best in " + new Date(w.month + "-01T00:00").toLocaleDateString("en-GB", { month: "short" }) : ""}</span></td>
+            <td class="num hide-sm">${i.flight_price ? money(i.flight_price, ideas.currency) : "?"}</td>
             <td class="num">${i.flight_price ? money(i.flight_price / pax, ideas.currency) : "?"}</td>
+            <td class="num">${i.flight_minutes ? dur(i.flight_minutes) : "?"}<br><span class="muted">${i.stops === 0 ? "direct" : i.stops ? i.stops + " stop" + (i.stops > 1 ? "s" : "") : ""}</span></td>
             <td class="num hide-sm">${i.hotel_price ? money(i.hotel_price, ideas.currency) : "?"}</td>
-            <td class="num">${w ? w.avg_high_c + "°C" : "?"}</td>
+            <td class="num">${w ? Math.round(w.avg_high_c) + "°" : "?"}</td>
             <td class="num hide-sm">${w ? w.rainy_days : "?"}</td></tr>`;
         }).join("") + `</tbody></table></div>
         <p class="muted" style="margin:10px 0 0">Flight prices are Google's rough round trip estimates, total for all ${pax} travelers (checked), split per person next to it. Greyed out places don't match your weather wish. ${esc(ideas.note || "")}</p>`;

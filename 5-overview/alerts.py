@@ -84,7 +84,10 @@ def describe(rec: dict) -> str:
     top = (rec.get("top") or [{}])[0]
     stops = top.get("stops")
     stop_txt = "direct" if stops == 0 else (f"{stops} stop{'s' if stops and stops > 1 else ''}" if stops else "")
-    bits = [fmt_dates(rec), ", ".join(top.get("airlines", [])), stop_txt, f"{top.get('from', '')}→{top.get('to', '')}"]
+    mins = top.get("total_minutes")
+    time_txt = f"{mins // 60}h{mins % 60:02d}" if mins else ""
+    bits = [fmt_dates(rec), ", ".join(top.get("airlines", [])), stop_txt, time_txt,
+            f"{top.get('from', '')}→{top.get('to', '')}"]
     return " · ".join(telegram.esc(b) for b in bits if b and b != "→")
 
 
@@ -215,6 +218,8 @@ def send_ideas(preview: bool = False) -> int:
     for i in [x for x in ideas["ideas"] if x.get("weather_ok") is not False][:6]:
         w = i.get("weather") or {}
         temp = f", {w['avg_high_c']}°C" if w.get("avg_high_c") is not None else ""
+        fm = i.get("flight_minutes")
+        temp += f", {fm // 60}h{fm % 60:02d} flight" if fm else ""
         mark = " ✅ tracking" if i["name"] in tracked else ""
         price = f"~{i['flight_price']} {cur}" if i.get("flight_price") else "price ?"
         lines.append(f"• <b>{telegram.esc(i['name'])}</b>, {telegram.esc(i.get('country'))}: {price}{temp}{mark}")
@@ -263,7 +268,8 @@ def send_summary(preview: bool = False) -> int:
             if more:
                 text += "\n\n<b>Other ideas</b> (rough flight prices, total for everyone)\n" + "\n".join(
                     f"• {telegram.esc(i['name'])}: ~{i.get('flight_price', '?')} {cur}"
-                    + (f", {i['weather']['avg_high_c']}°C" if i.get("weather") else "") for i in more)
+                    + (f", {i['weather']['avg_high_c']}°C" if i.get("weather") else "")
+                    + (f", {i['flight_minutes'] // 60}h{i['flight_minutes'] % 60:02d} flight" if i.get("flight_minutes") else "") for i in more)
     text += f"\n\n<a href=\"{telegram.RESULTS_URL}\">Results page</a> · <a href=\"{telegram.FORM_URL}\">Trip form</a>"
     if preview:
         print(text)
