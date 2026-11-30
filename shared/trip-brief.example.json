@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "trip_id": "2027-05-portugal-may",
+  "trip_name": "Portugal May",
+  "status": "planning",
+  "created_at": "2026-11-30T16:43:40+00:00",
+  "updated_at": "2026-11-30T16:43:45+00:00",
+  "travelers": {
+    "adults": 2,
+    "children": 0
+  },
+  "origin": {
+    "home_airport": "AMS",
+    "nearby_airports": [
+      "EIN",
+      "BRU"
+    ]
+  },
+  "destination": {
+    "candidates": [
+      {
+        "name": "Lisbon",
+        "airports": [
+          "LIS"
+        ]
+      },
+      {
+        "name": "Porto",
+        "airports": [
+          "OPO"
+        ]
+      }
+    ],
+    "help_choosing": false
+  },
+  "vibe": [
+    "beach",
+    "food"
+  ],
+  "dates": {
+    "flexibility": "plus_minus",
+    "depart": "2027-05-10",
+    "return": "2027-05-19",
+    "plus_minus_days": 3,
+    "month": null
+  },
+  "trip_length_nights": {
+    "min": 7,
+    "max": 10
+  },
+  "flights": {
+    "cabin": "economy",
+    "checked_bags": 1,
+    "max_stops": 1,
+    "max_layover_hours": 4,
+    "allow_red_eyes": false,
+    "avoid_airlines": [
+      "Ryanair"
+    ],
+    "consider_open_jaw": true
+  },
+  "budget": {
+    "currency": "EUR",
+    "flights": 900,
+    "stays": 1400,
+    "spending": 1000,
+    "total": 3300
+  },
+  "constraints": {
+    "passports": [
+      "Netherlands"
+    ],
+    "visa_notes": "none",
+    "weather_importance": "medium",
+    "weather_notes": "warm"
+  },
+  "loyalty": {
+    "programs": [
+      "Flying Blue"
+    ],
+    "points_notes": "",
+    "card_perks": "Amex lounge"
+  },
+  "stays": {
+    "neighborhoods": [
+      "Alfama"
+    ],
+    "help_picking": false,
+    "near": [
+      "beach",
+      "old town"
+    ],
+    "types": [
+      "hotel",
+      "rental"
+    ],
+    "prefer_free_cancellation": true
+  },
+  "alerts": {
+    "target_price_per_person": 350,
+    "below_average_pct": 15,
+    "rising_days": 3
+  },
+  "booking": {
+    "booked": false,
+    "price_paid_total": null,
+    "fare_allows_changes": null,
+    "booked_on": null,
+    "notes": ""
+  }
+}
