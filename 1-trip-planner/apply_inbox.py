@@ -60,8 +60,12 @@ def normalize(b: dict) -> dict:
 def main() -> int:
     files = sorted(p for p in INBOX.glob("*.json")) if INBOX.exists() else []
     if not files:
-        print("No form submissions waiting.")
-        print("help_choosing=no")
+        # Re-run by hand: keep going with the current brief.
+        current = load_brief()
+        wants = "yes" if current and current["destination"].get("help_choosing") else "no"
+        print("No new form submissions. Using the current trip brief.")
+        print(f"help_choosing={wants}")
+        _write_outputs(wants)
         return 0
 
     newest = files[-1]
@@ -99,12 +103,15 @@ def main() -> int:
 
     print(f"Trip brief updated from {newest.name}: {brief['trip_name']} ({brief['trip_id']})")
     print(f"help_choosing={'yes' if brief['destination'].get('help_choosing') else 'no'}")
+    _write_outputs("yes" if brief["destination"].get("help_choosing") else "no")
+    return 0
+
+
+def _write_outputs(help_choosing: str) -> None:
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a", encoding="utf-8") as f:
-            f.write(f"help_choosing={'yes' if brief['destination'].get('help_choosing') else 'no'}\n")
-            f.write(f"has_destinations={'yes' if brief['destination'].get('candidates') else 'no'}\n")
-    return 0
+            f.write(f"help_choosing={help_choosing}\n")
 
 
 if __name__ == "__main__":

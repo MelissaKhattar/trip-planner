@@ -34,6 +34,7 @@ jobs:
 
       - name: Find destination ideas
         if: steps.brief.outputs.help_choosing == 'yes'
+        continue-on-error: true
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         run: python 1-trip-planner/discover.py auto
