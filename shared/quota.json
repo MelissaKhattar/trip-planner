@@ -2,16 +2,16 @@
   "month": "2026-11",
   "used": {
     "discover": 8,
-    "flights_daily": 3,
+    "flights_daily": 6,
     "flights_calibrate": 2,
     "flights_weekly": 16
   },
   "account": {
-    "checked_at": "2026-11-30T18:16:46+00:00",
+    "checked_at": "2026-11-30T18:24:21+00:00",
     "searches_per_month": 250,
-    "this_month_usage": 11,
-    "plan_searches_left": 239,
-    "total_searches_left": 239
+    "this_month_usage": 27,
+    "plan_searches_left": 223,
+    "total_searches_left": 223
   },
-  "updated_at": "2026-11-30T18:18:10+00:00"
+  "updated_at": "2026-11-30T18:24:21+00:00"
 }
