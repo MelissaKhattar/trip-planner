@@ -80,6 +80,22 @@ SerpApi's free plan gives 250 searches a month. The plan:
 | Buffer for tests and post booking checks | | about 30 |
 | Hard stop | | 230 |
 
+## Step 3: Telegram alerts
+
+1. In Telegram, open **@BotFather**, send `/newbot`, pick a name and a username ending in "bot".
+2. Save the token it gives you as the GitHub secret `TELEGRAM_BOT_TOKEN`.
+3. Add the bot to your group and send `/start` there.
+4. On GitHub: **Actions**, **Flight search**, **Run workflow**, mode `telegram-setup`. It finds the group and says hello.
+
+After that, every daily check can send:
+
+* 🎯 a price below your target (per person)
+* 📉 a price well below its usual level (Google's verdict at first, your own average after a week)
+* ⚠️ prices rising several days in a row, a "buy now" warning
+* 💸 after booking, the same trip getting cheaper
+
+The same alert isn't repeated unless the price improves or a week passes.
+
 ## Keys and secrets
 
 Keys are never committed. Locally they go in a `.env` file (copy `.env.example`), which git ignores. On GitHub they go in the repository's Actions secrets. To add a key on GitHub: open the repo, then **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Names used: `SERPAPI_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.

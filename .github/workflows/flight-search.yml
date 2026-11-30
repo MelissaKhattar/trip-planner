@@ -7,11 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "daily, weekly, plan (spends nothing), discover (destination ideas) or calibrate (2 searches)"
+        description: "daily, weekly, plan (spends nothing), discover (ideas), calibrate (2 searches), telegram-setup"
         required: true
         default: "daily"
         type: choice
-        options: [daily, weekly, plan, discover, calibrate]
+        options: [daily, weekly, plan, discover, calibrate, telegram-setup]
 
 permissions:
   contents: write
@@ -48,15 +48,27 @@ jobs:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SERPAPI_SECRET }}
         run: python 2-flight-search/search.py daily
 
+      - name: Send alerts
+        if: always() && github.event_name == 'schedule'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python 5-overview/alerts.py
+
       - name: Manual run
         if: github.event_name == 'workflow_dispatch'
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SERPAPI_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ "${{ inputs.mode }}" = "discover" ]; then
             python 1-trip-planner/discover.py list
+          elif [ "${{ inputs.mode }}" = "telegram-setup" ]; then
+            python 5-overview/telegram_setup.py
           else
             python 2-flight-search/search.py "${{ inputs.mode }}"
+            if [ "${{ inputs.mode }}" = "daily" ]; then python 5-overview/alerts.py; fi
           fi
 
       - name: Save results to the repo

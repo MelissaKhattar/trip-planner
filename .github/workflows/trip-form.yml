@@ -44,6 +44,14 @@ jobs:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SERPAPI_SECRET }}
         run: python 2-flight-search/search.py daily
 
+      - name: Tell the Telegram group
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ steps.brief.outputs.help_choosing }}" = "yes" ]; then python 5-overview/alerts.py ideas; fi
+          python 5-overview/alerts.py
+
       - name: Save results to the repo
         if: always()
         run: |

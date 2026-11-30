@@ -94,6 +94,9 @@ def empty_brief() -> dict:
         },
         "booking": {
             "booked": False,
+            "destination": None,  # name as in destination candidates
+            "depart": None,
+            "return": None,
             "price_paid_total": None,
             "fare_allows_changes": None,
             "booked_on": None,
