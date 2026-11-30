@@ -1,0 +1,83 @@
+{
+  "new_trip": true,
+  "trip_name": "Next trip",
+  "travelers": {
+    "adults": 2,
+    "children": 0
+  },
+  "origin": {
+    "home_airport": "AMS",
+    "nearby_airports": []
+  },
+  "vibe": [
+    "beach",
+    "food",
+    "adventure",
+    "relaxing",
+    "nature"
+  ],
+  "wishes": "We want a warm winter getaway, preferabely next to the beach but not necessarily",
+  "dates": {
+    "flexibility": "month",
+    "depart": null,
+    "return": null,
+    "plus_minus_days": 3,
+    "months": [
+      "2027-01",
+      "2027-02"
+    ],
+    "month": null
+  },
+  "trip_length_nights": {
+    "min": 7,
+    "max": 14
+  },
+  "destination": {
+    "candidates": [],
+    "help_choosing": true
+  },
+  "flights": {
+    "cabin": "economy",
+    "checked_bags": 0,
+    "max_stops": 1,
+    "max_layover_hours": 4,
+    "allow_red_eyes": true,
+    "avoid_airlines": [],
+    "consider_open_jaw": true
+  },
+  "budget": {
+    "currency": "EUR",
+    "flights": 600,
+    "stays": 1400,
+    "spending": null
+  },
+  "alerts": {
+    "target_price_per_person": null,
+    "below_average_pct": 15,
+    "rising_days": 3
+  },
+  "stays": {
+    "neighborhoods": [],
+    "help_picking": true,
+    "near": [],
+    "types": [
+      "hotel",
+      "rental"
+    ],
+    "prefer_free_cancellation": true
+  },
+  "constraints": {
+    "passports": [
+      "netherlands",
+      "greek"
+    ],
+    "visa_notes": "",
+    "weather_importance": "high",
+    "weather_notes": "Warm, sunny"
+  },
+  "loyalty": {
+    "programs": [],
+    "points_notes": "",
+    "card_perks": ""
+  }
+}
