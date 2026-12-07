@@ -1,38 +1,38 @@
 {
   "trip_id": "2027-01-next-trip",
-  "updated_at": "2026-11-30T18:18:10+00:00",
+  "updated_at": "2026-12-07T17:24:08+00:00",
   "currency": "EUR",
   "cheapest_round_trip": {
-    "checked_at": "2026-11-30T18:16:49+00:00",
+    "checked_at": "2026-12-07T17:22:54+00:00",
     "trip_id": "2027-01-next-trip",
     "kind": "round_trip",
     "label": "grid",
     "destination": "Fuerteventura",
-    "depart": "2027-01-07",
-    "return": "2027-01-15",
+    "depart": "2027-01-22",
+    "return": "2027-01-29",
     "origins": "AMS",
     "arrivals": "FUE",
     "currency": "EUR",
     "passengers": 2,
     "price_is_total": true,
-    "lowest_price": 330,
-    "lowest_price_per_person": 165,
-    "options_found": 5,
-    "options_kept": 5,
+    "lowest_price": 336,
+    "lowest_price_per_person": 168,
+    "options_found": 2,
+    "options_kept": 2,
     "dropped": {},
     "google": {
-      "lowest_price": 330,
+      "lowest_price": 336,
       "price_level": "low",
       "typical_price_range": [
-        350,
-        590
+        355,
+        600
       ],
       "price_history": null
     },
     "top": [
       {
-        "price": 330,
-        "price_per_person": 165,
+        "price": 336,
+        "price_per_person": 168,
         "airlines": [
           "Transavia"
         ],
@@ -40,8 +40,8 @@
         "total_minutes": 270,
         "from": "AMS",
         "to": "FUE",
-        "depart_time": "2027-01-07 14:45",
-        "arrive_time": "2027-01-07 18:15",
+        "depart_time": "2027-01-22 14:45",
+        "arrive_time": "2027-01-22 18:15",
         "flight_numbers": [
           "HV 6705"
         ],
@@ -55,20 +55,20 @@
           ]
         },
         "booking_token": null,
-        "departure_token": "WyJDalJJVVVFd2VqSm9PR3hpUTFWQlkxQXdORUZDUnkwdExTMHRMUzB0TFMxdmVYTnBNVUZCUVVGQlIzTk9kbHBCVEVKaFdFMUJFZ1pJVmpZM01EVWFDd2pvZ1FJUUFob0RSVlZTT0J4d3BwZ0MiLFtbIkFNUyIsIjIwMjctMDEtMDciLCJGVUUiLG51bGwsIkhWIiwiNjcwNSJdXV0="
+        "departure_token": "WyJDalJJT0dkc01UTmFXVFV4ZG5kQlpuZDZSa0ZDUnkwdExTMHRMUzB0YzJWaWJHMHlNVUZCUVVGQlIzTlhOakp6VEdwUVRpMUJFZ1pJVmpZM01EVWFDd2pBaGdJUUFob0RSVlZTT0J4d3BaMEMiLFtbIkFNUyIsIjIwMjctMDEtMjIiLCJGVUUiLG51bGwsIkhWIiwiNjcwNSJdXV0="
       },
       {
-        "price": 1016,
-        "price_per_person": 508,
+        "price": 1162,
+        "price_per_person": 581,
         "airlines": [
           "Iberia"
         ],
         "stops": 1,
-        "total_minutes": 435,
+        "total_minutes": 425,
         "from": "AMS",
         "to": "FUE",
-        "depart_time": "2027-01-07 07:10",
-        "arrive_time": "2027-01-07 13:25",
+        "depart_time": "2027-01-22 07:10",
+        "arrive_time": "2027-01-22 13:15",
         "flight_numbers": [
           "IB 740",
           "IB 1523"
@@ -76,7 +76,7 @@
         "layovers": [
           {
             "airport": "MAD",
-            "minutes": 100
+            "minutes": 90
           }
         ],
         "fare": {
@@ -89,48 +89,15 @@
           ]
         },
         "booking_token": null,
-        "departure_token": "WyJDalJJVVVFd2VqSm9PR3hpUTFWQlkxQXdORUZDUnkwdExTMHRMUzB0TFMxdmVYTnBNVUZCUVVGQlIzTk9kbHBCVEVKaFdFMUJFZzVKUWpjME1IeEpRakUxTWpNak1Sb0xDTHlaQmhBQ0dnTkZWVkk0SEhEVjNnWT0iLFtbIkFNUyIsIjIwMjctMDEtMDciLCJNQUQiLG51bGwsIklCIiwiNzQwIl0sWyJNQUQiLCIyMDI3LTAxLTA3IiwiRlVFIixudWxsLCJJQiIsIjE1MjMiXV1d"
-      },
-      {
-        "price": 1070,
-        "price_per_person": 535,
-        "airlines": [
-          "Iberia"
-        ],
-        "stops": 1,
-        "total_minutes": 475,
-        "from": "AMS",
-        "to": "FUE",
-        "depart_time": "2027-01-07 15:50",
-        "arrive_time": "2027-01-07 22:45",
-        "flight_numbers": [
-          "IB 1346",
-          "IB 1527"
-        ],
-        "layovers": [
-          {
-            "airport": "MAD",
-            "minutes": 145
-          }
-        ],
-        "fare": {
-          "basic_economy": false,
-          "checked_bag_fee": false,
-          "free_checked_bag": false,
-          "notes": [
-            "In-seat USB outlet"
-          ]
-        },
-        "booking_token": null,
-        "departure_token": "WyJDalJJVVVFd2VqSm9PR3hpUTFWQlkxQXdORUZDUnkwdExTMHRMUzB0TFMxdmVYTnBNVUZCUVVGQlIzTk9kbHBCVEVKaFdFMUJFZzlKUWpFek5EWjhTVUl4TlRJM0l6RWFDd2pVd3dZUUFob0RSVlZTT0J4d3hJd0giLFtbIkFNUyIsIjIwMjctMDEtMDciLCJNQUQiLG51bGwsIklCIiwiMTM0NiJdLFsiTUFEIiwiMjAyNy0wMS0wNyIsIkZVRSIsbnVsbCwiSUIiLCIxNTI3Il1dXQ=="
+        "departure_token": "WyJDalJJT0dkc01UTmFXVFV4ZG5kQlpuZDZSa0ZDUnkwdExTMHRMUzB0YzJWaWJHMHlNVUZCUVVGQlIzTlhOakp6VEdwUVRpMUJFZzVKUWpjME1IeEpRakUxTWpNak1Sb0xDTVNMQnhBQ0dnTkZWVkk0SEhDcDJnYz0iLFtbIkFNUyIsIjIwMjctMDEtMjIiLCJNQUQiLG51bGwsIklCIiwiNzQwIl0sWyJNQUQiLCIyMDI3LTAxLTIyIiwiRlVFIixudWxsLCJJQiIsIjE1MjMiXV1d"
       }
     ],
-    "search_id": "6b0dbd8ee8e13a4ab2075220"
+    "search_id": "6b16eb678ffa70261a72a57c"
   },
   "two_one_ways": {
     "depart": "2027-01-15",
     "return": "2027-01-25",
-    "total": 586,
+    "total": 608,
     "out": [
       {
         "price": 208,
@@ -156,31 +123,31 @@
             "In-seat USB outlet"
           ]
         },
-        "booking_token": "WyJDalJJVWxSWmJrUklZVnBFWTNkQmJHSTRibWRDUnkwdExTMHRMUzB0YjNsamFHSXhNMEZCUVVGQlIzTk9kbU5yUlUweU1sTkJFZ1pJVmpZM01EVWFDd2pBb2dFUUFob0RSVlZTT0J4dzRiQUIiLFtbIkFNUyIsIjIwMjctMDEtMTUiLCJGVUUiLG51bGwsIkhWIiwiNjcwNSJdXV0=",
+        "booking_token": "WyJDalJJVm00dGJGQm5iaTFaVGpoQlVGRnRSMUZDUnkwdExTMHRjR1ppYlhreE1TMXVNa0ZCUVVGQlIzTlhOalpuUVhaQmVXZEJFZ1pJVmpZM01EVWFDd2pBb2dFUUFob0RSVlZTT0J4d3pyQUIiLFtbIkFNUyIsIjIwMjctMDEtMTUiLCJGVUUiLG51bGwsIkhWIiwiNjcwNSJdXV0=",
         "departure_token": null
       }
     ],
     "back": [
       {
-        "price": 378,
-        "price_per_person": 189,
+        "price": 400,
+        "price_per_person": 200,
         "airlines": [
           "Vueling"
         ],
         "stops": 1,
-        "total_minutes": 500,
+        "total_minutes": 570,
         "from": "FUE",
         "to": "AMS",
         "depart_time": "2027-01-25 11:35",
-        "arrive_time": "2027-01-25 20:55",
+        "arrive_time": "2027-01-25 22:05",
         "flight_numbers": [
           "VY 3065",
-          "VY 1062"
+          "VY 1056"
         ],
         "layovers": [
           {
             "airport": "BCN",
-            "minutes": 165
+            "minutes": 235
           }
         ],
         "fare": {
@@ -192,65 +159,11 @@
             "In-seat USB outlet"
           ]
         },
-        "booking_token": "WyJDalJJVnpSTGMxRXplR3ROT1RCQlIxTmpTRkZDUnkwdExTMHRMUzB0YjJ0aVpYY3lNMEZCUVVGQlIzTk9kbVJWVFVsVFNWRkJFZzFXV1RNd05qVjhWbGt4TURZeUdnc0lrcWNDRUFJYUEwVlZVamdjY0lUQkFnPT0iLFtbIkZVRSIsIjIwMjctMDEtMjUiLCJCQ04iLG51bGwsIlZZIiwiMzA2NSJdLFsiQkNOIiwiMjAyNy0wMS0yNSIsIkFNUyIsbnVsbCwiVlkiLCIxMDYyIl1dXQ==",
+        "booking_token": "WyJDalJJTVRKd1gxTnhkVlpOZVUxQlYxUnhNMUZDUnkwdExTMHRMUzB0TFMxdmEyVmxOVUZCUVVGQlIzTlhOalpyUm1admMzbEJFZzFXV1RNd05qVjhWbGt4TURVMkdnc0lxcmdDRUFJYUEwVlZVamdjY0xuVEFnPT0iLFtbIkZVRSIsIjIwMjctMDEtMjUiLCJCQ04iLG51bGwsIlZZIiwiMzA2NSJdLFsiQkNOIiwiMjAyNy0wMS0yNSIsIkFNUyIsbnVsbCwiVlkiLCIxMDU2Il1dXQ==",
         "departure_token": null
       }
     ]
   },
-  "open_jaw": {
-    "checked_at": "2026-11-30T18:18:03+00:00",
-    "trip_id": "2027-01-next-trip",
-    "kind": "open_jaw",
-    "label": "open_jaw_check",
-    "destination": "Fuerteventura in, Sal out",
-    "depart": "2027-01-15",
-    "return": "2027-01-25",
-    "origins": null,
-    "arrivals": null,
-    "currency": "EUR",
-    "passengers": 2,
-    "price_is_total": true,
-    "lowest_price": 508,
-    "lowest_price_per_person": 254,
-    "options_found": 1,
-    "options_kept": 1,
-    "dropped": {},
-    "google": {
-      "lowest_price": null,
-      "price_level": null,
-      "typical_price_range": null,
-      "price_history": null
-    },
-    "top": [
-      {
-        "price": 508,
-        "price_per_person": 254,
-        "airlines": [
-          "Transavia"
-        ],
-        "stops": 0,
-        "total_minutes": 270,
-        "from": "AMS",
-        "to": "FUE",
-        "depart_time": "2027-01-15 14:45",
-        "arrive_time": "2027-01-15 18:15",
-        "flight_numbers": [
-          "HV 6705"
-        ],
-        "layovers": [],
-        "fare": {
-          "basic_economy": false,
-          "checked_bag_fee": false,
-          "free_checked_bag": false,
-          "notes": [
-            "In-seat USB outlet"
-          ]
-        },
-        "booking_token": null,
-        "departure_token": "WyJDalJJU0hBeFMyMTNVWGxrVVZsQlVXdHFiRUZDUnkwdExTMHRMUzB0TFc5clpIUXhNa0ZCUVVGQlIzTk9kbVJ6UkRsc1NVVkJFZ1pJVmpZM01EVWFDd2p3akFNUUFob0RSVlZTT0J4dzJhOEQiLFtbIkFNUyIsIjIwMjctMDEtMTUiLCJGVUUiLG51bGwsIkhWIiwiNjcwNSJdXV0="
-      }
-    ],
-    "search_id": "6b0dbdd62ed1230dbf398a4a"
-  },
+  "open_jaw": null,
   "note": "Open jaw prices from Google multi city searches may only cover the first leg. Treat them as a hint and check before booking."
 }
