@@ -1,15 +1,15 @@
 {
   "month": "2026-12",
   "used": {
-    "flights_daily": 27,
+    "flights_daily": 30,
     "flights_weekly": 14
   },
   "account": {
-    "checked_at": "2026-12-10T21:08:27+00:00",
+    "checked_at": "2026-12-11T22:13:18+00:00",
     "searches_per_month": 250,
-    "this_month_usage": 64,
-    "plan_searches_left": 186,
-    "total_searches_left": 186
+    "this_month_usage": 67,
+    "plan_searches_left": 183,
+    "total_searches_left": 183
   },
-  "updated_at": "2026-12-10T21:08:41+00:00"
+  "updated_at": "2026-12-11T22:13:24+00:00"
 }
